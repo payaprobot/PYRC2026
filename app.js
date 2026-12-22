@@ -1359,3 +1359,208 @@ async function quickDeleteApplicant(rowIndex, teamName) {
 }
 
 // อัปเดตตารางทันทีเมื่อสลับเข้า-ออกโหมดแอดมิน
+
+
+// =========================================================
+// แก้ไข 3 จุด: 1) แปลงเวลา Target ให้ตรงช่อง datetime-local ไม่รีเซ็ตกลับค่าเดิม
+// 2) รองรับรูปภาพทุกนามสกุล (PNG/JPG/WEBP/GIF/SVG) + รักษาพื้นใส
+// 3) แก้ไขปุ่มเปลี่ยนโลโก้มหาวิทยาลัยพายัพให้แสดงผลและซิงก์ 100%
+// =========================================================
+
+// 1. ฟังก์ชันแปลงรูปแบบวันที่ให้ช่อง datetime-local อ่านออกเสมอ (ป้องกันเวลารีเซ็ต)
+function formatForDateTimeLocal(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) {
+    return String(dateStr).slice(0, 16);
+  }
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// 2. อัปเกรดระบบย่อรูปภาพอัจฉริยะ (รองรับ PNG พื้นใส, JPG, WEBP, GIF, SVG)
+function prepareImageForUpload(file) {
+  return new Promise((resolve, reject) => {
+    const isPngOrWebp = file.type === "image/png" || file.type === "image/webp";
+    const isSvgOrGif = file.type === "image/svg+xml" || file.type === "image/gif";
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพได้"));
+    reader.onload = (e) => {
+      // ถ้าเป็น SVG หรือ GIF ส่งไฟล์ต้นฉบับได้เลย
+      if (isSvgOrGif) {
+        resolve({ dataUrl: e.target.result, mimeType: file.type });
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 900; // จำกัดความกว้าง/สูงสูงสุด 900px เพื่อให้อัปโหลดไวและคมชัด
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+          else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // ถ้ารูปเดิมเป็น PNG/WEBP ให้คงนามสกุล image/png เพื่อรักษาพื้นหลังโปร่งใส
+        const outMime = isPngOrWebp ? "image/png" : "image/jpeg";
+        const outDataUrl = canvas.toDataURL(outMime, 0.9);
+        resolve({ dataUrl: outDataUrl, mimeType: outMime });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// 3. เขียนทับฟังก์ชันอัปโหลดรูปภาพ (แก้ปัญหาโลโก้มหาวิทยาลัยพายัพและรองรับทุกสกุลไฟล์)
+uploadAndReplaceImage = async function (input, imgSelector, folderName, fileName) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+
+  try {
+    const { dataUrl, mimeType } = await prepareImageForUpload(file);
+    const imgEl = document.querySelector(imgSelector);
+
+    // แสดงรูปใหม่ทันทีและซ่อนกล่องข้อความสำรอง (เช่น กล่อง PAYAP UNIVERSITY)
+    if (imgEl) {
+      imgEl.src = dataUrl;
+      imgEl.style.display = "inline-block";
+      imgEl.removeAttribute("onerror");
+      const fallback = imgEl.parentElement.querySelector(".payap-fallback, .qr-fallback, .pyrc-badge-fallback, .logo-fallback");
+      if (fallback) fallback.style.display = "none";
+    }
+
+    if (GAS_WEB_APP_URL) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "uploadAsset",
+          folderName: folderName,
+          fileName: fileName,
+          mimeType: mimeType,
+          base64: dataUrl.split(",")[1]
+        })
+      });
+      const result = await res.json();
+      if (result.status === "success" && result.url) {
+        if (imgEl) imgEl.src = result.url;
+        await saveAllLiveChanges(true);
+        alert("✅ อัปโหลดและเปลี่ยนรูปภาพเรียบร้อยแล้ว!");
+      }
+    }
+  } catch (err) {
+    alert("⚠️ อัปโหลดรูปภาพไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+};
+
+// 4. เขียนทับฟังก์ชันเพิ่มสปอนเซอร์ให้รองรับทุกสกุลไฟล์และรักษาพื้นหลังโปร่งใส
+addSponsorDirect = async function (input, tier) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const name = file.name.replace(/\.[^/.]+$/, "");
+
+  try {
+    const { dataUrl, mimeType } = await prepareImageForUpload(file);
+    let finalUrl = dataUrl;
+
+    if (GAS_WEB_APP_URL) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "uploadAsset",
+          folderName: "Sponsors_" + tier,
+          fileName: name,
+          mimeType: mimeType,
+          base64: dataUrl.split(",")[1]
+        })
+      });
+      const result = await res.json();
+      if (result.status === "success" && result.url) finalUrl = result.url;
+    }
+
+    if (!SPONSORS_DATA[tier]) SPONSORS_DATA[tier] = [];
+    SPONSORS_DATA[tier].push({ name, url: finalUrl });
+    renderAllSponsors();
+    await saveAllLiveChanges(true);
+    alert("✅ เพิ่มโลโก้สปอนเซอร์เรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เพิ่มสปอนเซอร์ไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+};
+
+// 5. ป้องกันเวลานับถอยหลังรีเซ็ตกลับค่าเริ่มต้นเมื่อเปิดจากเครื่องใหม่หรือกดบันทึกส่วนอื่น
+const _fixedApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  if (!data) return;
+  // แปลงวันที่จาก Google Sheets ให้เป็นรูปแบบ YYYY-MM-DDTHH:mm ก่อนใส่ลงช่อง input
+  if (data.target) {
+    const formattedTarget = formatForDateTimeLocal(data.target);
+    data.target = formattedTarget;
+    const targetInput = document.getElementById("admin-countdown-target");
+    if (targetInput && formattedTarget) {
+      targetInput.value = formattedTarget;
+    }
+  }
+  _fixedApplySettings(data);
+
+  // บังคับแสดงโลโก้มหาวิทยาลัยพายัพและซ่อนกรอบข้อความสำรองหากมีรูปในระบบแล้ว
+  if (data.liveImages) {
+    try {
+      const imgs = typeof data.liveImages === "string" ? JSON.parse(data.liveImages) : data.liveImages;
+      if (imgs.payapLogo && imgs.payapLogo.startsWith("http")) {
+        const payapImg = document.querySelector(".about-venue-logo img");
+        if (payapImg) {
+          payapImg.src = imgs.payapLogo;
+          payapImg.style.display = "inline-block";
+          const fb = payapImg.parentElement.querySelector(".payap-fallback");
+          if (fb) fb.style.display = "none";
+        }
+      }
+    } catch (e) { console.error(e); }
+  }
+};
+
+// ป้องกัน saveAllLiveChanges เผลอส่งค่าเวลาว่างไปทับเวลาเดิมใน Google Sheets
+const _fixedSaveAllLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const targetInput = document.getElementById("admin-countdown-target");
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+
+  if (targetInput && !targetInput.value && baseSettings.target) {
+    targetInput.value = formatForDateTimeLocal(baseSettings.target);
+  }
+  await _fixedSaveAllLive(silent);
+};
+
+
+// แปลงลิงก์รูปภาพจาก Google Drive ให้เบราว์เซอร์แสดงผลได้ 100% (แก้ปัญหารูปแตก)
+function normalizeDriveImageUrl(url) {
+  if (!url) return "";
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `https://google.com{match[1]}&sz=w800`;
+  }
+  return url;
+}
+
+const _cleanRenderSponsors = renderAllSponsors;
+renderAllSponsors = function () {
+  ["premium-gold", "premium", "gold", "silver"].forEach(tier => {
+    if (SPONSORS_DATA[tier]) {
+      SPONSORS_DATA[tier].forEach(sp => {
+        sp.url = normalizeDriveImageUrl(sp.url);
+      });
+    }
+  });
+  _cleanRenderSponsors();
+};

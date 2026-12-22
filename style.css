@@ -2099,3 +2099,38 @@ body.is-admin-mode .clickable-team-name:hover {
 .status-pill.pending { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid #facc15; }
 .status-pill.approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #4ade80; }
 .status-pill.rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #f87171; }
+
+/* =========================================================
+   ถอดวงกลมสีขาวของสปอนเซอร์ออก โชว์โลโก้จริงแบบโปร่งใสตามขนาดระดับ
+========================================================= */
+.sponsors-wrapper h2 {
+  text-align: center !important;
+  width: 100% !important;
+}
+
+.sponsor-circle {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.sponsor-circle img {
+  width: auto !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+  transition: transform 0.3s ease;
+}
+
+.sponsor-circle img:hover {
+  transform: scale(1.08);
+}
+
+/* กำหนดความสูงสูงสุดของโลโก้แต่ละระดับ (ใหญ่ -> เล็ก) */
+.tier-xl .sponsor-circle img { max-height: 140px !important; max-width: 260px !important; }
+.tier-lg .sponsor-circle img { max-height: 110px !important; max-width: 210px !important; }
+.tier-md .sponsor-circle img { max-height: 85px !important; max-width: 170px !important; }
+.tier-sm .sponsor-circle img { max-height: 65px !important; max-width: 140px !important; }
