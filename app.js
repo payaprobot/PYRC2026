@@ -1551,8 +1551,10 @@ function getValidDriveImgUrl(url) {
   if (url.startsWith("data:image")) return url;
   const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
   if (match && match[1]) {
-    const base = ["https://", "https://google.com", "/thumbnail?id="].join("");
-    return base + match[1] + "&sz=w1000";
+    const u = new URL("https://google.com");
+    u.searchParams.set("id", match[1]);
+    u.searchParams.set("sz", "w1000");
+    return u.toString();
   }
   return url;
 }
