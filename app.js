@@ -27,10 +27,7 @@ const SCHEDULE_DATA = {
   ]
 };
 
-let applicantsList = [
-  { category: "SUMO ROBOT (500g RC)", team: "Payap RoboTech", members: "ด.ช. กิตติพงศ์ ใจดี", coach: "อ.สมชาย รักเรียน", school: "โรงเรียนสาธิตมหาวิทยาลัยพายัพ" },
-  { category: "SOCCER 2V2 (Junior)", team: "Lanna Striker", members: "ด.ช. ธนกร, ด.ช. ภูริณัฐ", coach: "อ.วิภาดา สอนดี", school: "โรงเรียนยุพราชวิทยาลัย" }
-];
+let applicantsList = [];
 
 document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
@@ -1034,3 +1031,331 @@ handleAdminLogout = function () {
   _prevHandleAdminLogout();
 };
 
+// =========================================================
+// อัปเกรดระบบสปอนเซอร์ (+ / -) & จัดการผู้เข้าแข่งขันบนหน้าเว็บ
+// =========================================================
+let allRegistrationsList = [];
+
+// ซ่อนกล่องเพิ่มสปอนเซอร์แบบเดิม (เปลี่ยนมาใช้ปุ่ม + ใต้แต่ละระดับแทน)
+const _origInjectAdmin = injectAdminInlineButtons;
+injectAdminInlineButtons = function () {
+  _origInjectAdmin();
+  const oldBox = document.querySelector(".sponsors-wrapper > .admin-only-ctrl");
+  if (oldBox) oldBox.remove();
+};
+
+// แสดงผลสปอนเซอร์แต่ละระดับ (ไม่มีขึ้นข้อความ + ปุ่ม + ด้านล่าง / มีขึ้นปุ่ม - ข้างโลโก้)
+renderAllSponsors = function () {
+  const tiers = [
+    { key: "premium-gold", label: "PREMIUM GOLD" },
+    { key: "premium", label: "PREMIUM" },
+    { key: "gold", label: "GOLD" },
+    { key: "silver", label: "SILVER" }
+  ];
+
+  tiers.forEach(t => {
+    const grid = document.getElementById("sponsor-" + t.key);
+    if (!grid) return;
+    const list = SPONSORS_DATA[t.key] || [];
+
+    let html = "";
+    if (list.length === 0) {
+      html = `
+        <div class="sponsor-tier-box">
+          <p class="sponsor-empty-text">ยังไม่มีผู้สนับสนุน</p>
+          <label class="admin-only-ctrl btn-add-sponsor-circle" title="เพิ่มสปอนเซอร์ในระดับ ${t.label}">
+            + <input type="file" accept="image/*" hidden onchange="addSponsorDirect(this, '${t.key}')">
+          </label>
+        </div>
+      `;
+    } else {
+      const itemsHtml = list.map((sp, idx) => `
+        <div class="sponsor-item-wrap">
+          <button class="admin-only-ctrl btn-del-sponsor" onclick="removeSponsor('${t.key}', ${idx})" title="ลบสปอนเซอร์นี้">-</button>
+          <div class="sponsor-circle" title="${sp.name}">
+            <img src="${sp.url}" alt="${sp.name}">
+          </div>
+        </div>
+      `).join("");
+
+      html = `
+        <div class="sponsor-tier-box">
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:20px; align-items:center;">
+            ${itemsHtml}
+            <label class="admin-only-ctrl btn-add-sponsor-circle" title="เพิ่มสปอนเซอร์ในระดับ ${t.label}">
+              + <input type="file" accept="image/*" hidden onchange="addSponsorDirect(this, '${t.key}')">
+            </label>
+          </div>
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+  });
+};
+
+// กดปุ่ม + เลือกรูปโลโก้สปอนเซอร์แล้วอัปโหลดเข้า Google Drive ทันที
+async function addSponsorDirect(input, tier) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const name = file.name.replace(/\.[^/.]+$/, "");
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const dataUrl = e.target.result;
+    let finalUrl = dataUrl;
+
+    if (GAS_WEB_APP_URL) {
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "uploadAsset",
+            folderName: "Sponsors_" + tier,
+            fileName: name,
+            mimeType: file.type,
+            base64: dataUrl.split(",")[1]
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success" && result.url) finalUrl = result.url;
+      } catch (err) {
+        console.error("Upload sponsor error:", err);
+      }
+    }
+
+    if (!SPONSORS_DATA[tier]) SPONSORS_DATA[tier] = [];
+    SPONSORS_DATA[tier].push({ name, url: finalUrl });
+    input.value = "";
+    renderAllSponsors();
+    saveAllLiveChanges(true);
+    alert("✅ เพิ่มโลโก้สปอนเซอร์เรียบร้อยแล้ว!");
+  };
+  reader.readAsDataURL(file);
+}
+
+// =========================================================
+// ท่อนที่ 2: ระบบจัดการผู้เข้าแข่งขัน (คลิกชื่อทีมแก้ไข / เพิ่ม / ลบ บนหน้าเว็บ)
+// =========================================================
+
+// อัปเกรดการโหลดข้อมูลจาก Google Sheets ให้ดึงรายการผู้สมัครทั้งหมดมาให้แอดมินด้วย
+const _prevLoadSavedSettings = loadSavedAdminSettings;
+loadSavedAdminSettings = async function () {
+  const raw = localStorage.getItem("pyrc_admin_settings");
+  if (raw) applySettingsToUI(JSON.parse(raw));
+
+  if (GAS_WEB_APP_URL) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL);
+      const result = await res.json();
+      if (result.status === "success") {
+        if (result.settings && Object.keys(result.settings).length > 0) {
+          applySettingsToUI(result.settings);
+          localStorage.setItem("pyrc_admin_settings", JSON.stringify(result.settings));
+        }
+        applicantsList = result.applicants || [];
+        allRegistrationsList = result.allRegistrations || [];
+        filterApplicants();
+      }
+    } catch (e) {
+      console.error("Sync Google Sheets failed:", e);
+    }
+  }
+};
+
+// แสดงตารางรายชื่อ (คนทั่วไปเห็นเฉพาะทีมที่ "ยืนยันแล้ว" / แอดมินเห็นทั้งหมด + คลิกแก้ไข + ลบได้)
+renderApplicantsTable = function (data) {
+  const tbody = document.getElementById("applicants-table-body");
+  if (!tbody) return;
+
+  const isAdmin = document.body.classList.contains("is-admin-mode");
+  const listToShow = isAdmin ? allRegistrationsList : data;
+
+  if (!listToShow || listToShow.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center">ยังไม่มีรายชื่อผู้สมัคร</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = listToShow.map((item, i) => {
+    if (isAdmin) {
+      const membersStr = item.member2 ? `${item.member1}, ${item.member2}` : item.member1;
+      const pillClass = item.status === "ยืนยันแล้ว" ? "approved" : (item.status === "สลิปไม่ถูกต้อง" ? "rejected" : "pending");
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${item.category} (${item.division})</td>
+          <td>
+            <strong class="clickable-team-name" onclick="openEditApplicantModal(${item.rowIndex})" title="คลิกเพื่อดูและแก้ไขข้อมูลทีมนี้">${item.teamName}</strong>
+            <span class="status-pill ${pillClass}">${item.status}</span>
+          </td>
+          <td>${membersStr}</td>
+          <td>${item.coachName}</td>
+          <td>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span>${item.institution}</span>
+              <button class="btn-danger-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="quickDeleteApplicant(${item.rowIndex}, '${item.teamName.replace(/'/g, "")}')" title="ลบทีมนี้">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    } else {
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${item.category}</td>
+          <td><strong>${item.team}</strong></td>
+          <td>${item.members}</td>
+          <td>${item.coach}</td>
+          <td>${item.school}</td>
+        </tr>
+      `;
+    }
+  }).join("");
+};
+
+// ปรับตัวกรองให้รองรับทั้งโหมดปกติและโหมดแอดมิน
+filterApplicants = function () {
+  const cat = document.getElementById("applicant-category-filter").value;
+  const kw = document.getElementById("applicant-search-input").value.toLowerCase();
+  const isAdmin = document.body.classList.contains("is-admin-mode");
+
+  if (isAdmin) {
+    const filteredAdmin = allRegistrationsList.filter(item =>
+      (cat === "ALL" || item.category.includes(cat)) &&
+      (item.teamName.toLowerCase().includes(kw) || item.institution.toLowerCase().includes(kw) || item.coachName.toLowerCase().includes(kw))
+    );
+    const temp = allRegistrationsList;
+    allRegistrationsList = filteredAdmin;
+    renderApplicantsTable(filteredAdmin);
+    allRegistrationsList = temp;
+  } else {
+    const filtered = applicantsList.filter(item =>
+      (cat === "ALL" || item.category.includes(cat)) &&
+      (item.team.toLowerCase().includes(kw) || item.school.toLowerCase().includes(kw) || item.coach.toLowerCase().includes(kw))
+    );
+    renderApplicantsTable(filtered);
+  }
+};
+
+// เปิดหน้าต่างดู/แก้ไขข้อมูลทีม หรือเพิ่มทีมใหม่
+function openEditApplicantModal(rowIndex) {
+  const isNew = rowIndex === null;
+  document.getElementById("edit-app-modal-title").textContent = isNew ? "➕ เพิ่มผู้เข้าแข่งขันใหม่" : "📋 ดูและแก้ไขข้อมูลผู้เข้าแข่งขัน";
+  document.getElementById("btn-delete-applicant-modal").style.display = isNew ? "none" : "inline-block";
+
+  if (isNew) {
+    document.getElementById("edit-app-rowIndex").value = "";
+    document.getElementById("edit-app-status").value = "ยืนยันแล้ว";
+    document.getElementById("edit-app-teamName").value = "";
+    document.getElementById("edit-app-category").value = "";
+    document.getElementById("edit-app-division").value = "";
+    document.getElementById("edit-app-coachName").value = "";
+    document.getElementById("edit-app-institution").value = "";
+    document.getElementById("edit-app-coachPhone").value = "";
+    document.getElementById("edit-app-coachEmail").value = "";
+    document.getElementById("edit-app-member1").value = "";
+    document.getElementById("edit-app-member2").value = "";
+    document.getElementById("edit-app-slipUrl").value = "-";
+    document.getElementById("edit-app-slipLink").style.display = "none";
+    document.getElementById("edit-app-taxInfo").value = "-";
+    document.getElementById("edit-app-note").value = "เพิ่มโดยแอดมิน";
+  } else {
+    const item = allRegistrationsList.find(x => x.rowIndex === rowIndex);
+    if (!item) return;
+    document.getElementById("edit-app-rowIndex").value = item.rowIndex;
+    document.getElementById("edit-app-status").value = item.status;
+    document.getElementById("edit-app-teamName").value = item.teamName;
+    document.getElementById("edit-app-category").value = item.category;
+    document.getElementById("edit-app-division").value = item.division;
+    document.getElementById("edit-app-coachName").value = item.coachName;
+    document.getElementById("edit-app-institution").value = item.institution;
+    document.getElementById("edit-app-coachPhone").value = item.coachPhone;
+    document.getElementById("edit-app-coachEmail").value = item.coachEmail;
+    document.getElementById("edit-app-member1").value = item.member1;
+    document.getElementById("edit-app-member2").value = item.member2;
+    document.getElementById("edit-app-slipUrl").value = item.slipUrl;
+    const slipLink = document.getElementById("edit-app-slipLink");
+    if (item.slipUrl && item.slipUrl.startsWith("http")) {
+      slipLink.href = item.slipUrl;
+      slipLink.style.display = "inline";
+    } else {
+      slipLink.style.display = "none";
+    }
+    document.getElementById("edit-app-taxInfo").value = item.taxInfo;
+    document.getElementById("edit-app-note").value = item.note;
+  }
+
+  openModal("edit-applicant-modal");
+}
+
+// บันทึกการแก้ไข หรือเพิ่มทีมใหม่เข้า Google Sheets (และแยกแท็บตามรุ่นอัตโนมัติ)
+async function saveEditedApplicant(e) {
+  e.preventDefault();
+  if (!GAS_WEB_APP_URL) return alert("⚠️ ยังไม่ได้เชื่อมต่อ Google Apps Script");
+
+  const rowIndex = document.getElementById("edit-app-rowIndex").value;
+  const isNew = !rowIndex;
+
+  const payload = {
+    action: isNew ? "register" : "updateRegistration",
+    rowIndex: rowIndex,
+    status: document.getElementById("edit-app-status").value,
+    teamName: document.getElementById("edit-app-teamName").value.trim(),
+    category: document.getElementById("edit-app-category").value.trim(),
+    division: document.getElementById("edit-app-division").value.trim(),
+    coachName: document.getElementById("edit-app-coachName").value.trim(),
+    institution: document.getElementById("edit-app-institution").value.trim(),
+    coachPhone: document.getElementById("edit-app-coachPhone").value.trim(),
+    coachEmail: document.getElementById("edit-app-coachEmail").value.trim(),
+    coachShirt: "-",
+    member1: document.getElementById("edit-app-member1").value.trim(),
+    member2: document.getElementById("edit-app-member2").value.trim(),
+    slipUrl: document.getElementById("edit-app-slipUrl").value.trim() || "-",
+    needReceipt: document.getElementById("edit-app-taxInfo").value.trim() !== "-" ? "ต้องการ" : "ไม่ต้องการ",
+    taxInfo: document.getElementById("edit-app-taxInfo").value.trim() || "-",
+    note: document.getElementById("edit-app-note").value.trim() || "-"
+  };
+
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      closeModal("edit-applicant-modal");
+      alert(isNew ? "✅ เพิ่มผู้เข้าแข่งขันและแยกแท็บตามรุ่นเรียบร้อยแล้ว!" : "✅ บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว!");
+      await loadSavedAdminSettings();
+    } else {
+      alert("❌ เกิดข้อผิดพลาด: " + result.message);
+    }
+  } catch (err) {
+    alert("⚠️ เชื่อมต่อ Google Sheets ไม่สำเร็จ: " + err.message);
+  }
+}
+
+// ลบผู้สมัครจากปุ่มในหน้าต่างแก้ไข หรือปุ่มถังขยะในตาราง
+async function deleteCurrentApplicant() {
+  const rowIndex = document.getElementById("edit-app-rowIndex").value;
+  const teamName = document.getElementById("edit-app-teamName").value;
+  await quickDeleteApplicant(rowIndex, teamName);
+  closeModal("edit-applicant-modal");
+}
+
+async function quickDeleteApplicant(rowIndex, teamName) {
+  if (!confirm(`⚠️ ยืนยันการลบทีม "${teamName}" ออกจากระบบใช่หรือไม่? (ข้อมูลจะถูกลบออกจาก Google Sheets ทันที)`)) return;
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "deleteRegistration", rowIndex })
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      alert(`🗑️ ลบทีม "${teamName}" เรียบร้อยแล้ว`);
+      await loadSavedAdminSettings();
+    }
+  } catch (err) {
+    alert("⚠️ ลบข้อมูลไม่สำเร็จ: " + err.message);
+  }
+}
+
+// อัปเดตตารางทันทีเมื่อสลับเข้า-ออกโหมดแอดมิน

@@ -255,60 +255,30 @@
           </div>
         </div>
 
-        <!-- ส่วนผู้สนับสนุน (SPONSOR) จัดเรียงตามระดับขนาด -->
+                <!-- ส่วนผู้สนับสนุน (SPONSOR) จัดเรียงตามระดับขนาด -->
         <div class="sponsors-wrapper">
-          <h2 class="orbitron-title text-center">SPONSOR</h2>
+          <h2 class="orbitron-title text-center" style="margin-bottom: 25px;">SPONSOR</h2>
 
           <div class="sponsor-tier">
             <h4 class="orbitron-text tier-title">PREMIUM GOLD</h4>
-            <div id="sponsor-premium-gold" class="sponsor-grid tier-xl">
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-            </div>
+            <div id="sponsor-premium-gold" class="sponsor-grid tier-xl"></div>
           </div>
 
           <div class="sponsor-tier">
             <h4 class="orbitron-text tier-title">PREMIUM</h4>
-            <div id="sponsor-premium" class="sponsor-grid tier-lg">
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-            </div>
+            <div id="sponsor-premium" class="sponsor-grid tier-lg"></div>
           </div>
 
           <div class="sponsor-tier">
             <h4 class="orbitron-text tier-title">GOLD</h4>
-            <div id="sponsor-gold" class="sponsor-grid tier-md">
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-            </div>
+            <div id="sponsor-gold" class="sponsor-grid tier-md"></div>
           </div>
 
           <div class="sponsor-tier">
             <h4 class="orbitron-text tier-title">SILVER</h4>
-            <div id="sponsor-silver" class="sponsor-grid tier-sm">
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-              <div class="sponsor-circle">SPONSOR</div>
-            </div>
+            <div id="sponsor-silver" class="sponsor-grid tier-sm"></div>
           </div>
         </div>
-      </div>
-    </section>
 
         <!-- ==========================================
          3. หน้ากติกาการแข่งขัน (CATEGORIES / RULES)
@@ -433,6 +403,11 @@
             <input type="text" id="applicant-search-input" placeholder="พิมพ์คำค้นหา..." oninput="filterApplicants()">
           </div>
         </div>
+
+               <div class="admin-only-ctrl" style="margin-bottom: 15px; justify-content: flex-end; width: 100%;">
+          <button class="btn-glow-primary btn-sm" onclick="openEditApplicantModal(null)">➕ เพิ่มผู้เข้าแข่งขันใหม่</button>
+        </div>
+
         <div class="glass-card table-responsive">
           <table class="data-table">
             <thead>
@@ -885,6 +860,85 @@
       <button class="btn-bar-action" onclick="openModal('admin-dashboard-modal')">⚙️ ตั้งค่าหลัก</button>
       <button class="btn-bar-save" onclick="saveAllLiveChanges()">💾 บันทึกทั้งหมด</button>
       <button class="btn-bar-exit" onclick="handleAdminLogout()">🚪 ออกจากโหมดแอดมิน</button>
+    </div>
+  </div>
+
+    <!-- หน้าต่างดูและแก้ไขข้อมูลผู้เข้าแข่งขันทั้งหมด (สำหรับแอดมิน) -->
+  <div id="edit-applicant-modal" class="modal hidden">
+    <div class="glass-card modal-content">
+      <button class="btn-back-modal" onclick="closeModal('edit-applicant-modal')">✕ ปิดหน้าต่าง</button>
+      <h3 id="edit-app-modal-title" class="orbitron-text" style="margin-bottom: 15px; color: var(--cyan-glow);">📋 ข้อมูลผู้เข้าแข่งขัน</h3>
+      <form id="edit-applicant-form" onsubmit="saveEditedApplicant(event)">
+        <input type="hidden" id="edit-app-rowIndex">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>สถานะการสมัคร</label>
+            <select id="edit-app-status">
+              <option value="รอตรวจสอบ">⏳ รอตรวจสอบ</option>
+              <option value="ยืนยันแล้ว">✅ ยืนยันแล้ว (แสดงบนหน้าเว็บ)</option>
+              <option value="สลิปไม่ถูกต้อง">❌ สลิปไม่ถูกต้อง</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ชื่อทีม (Team Name) *</label>
+            <input type="text" id="edit-app-teamName" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>รายการแข่งขัน *</label>
+            <input type="text" id="edit-app-category" required>
+          </div>
+          <div class="form-group">
+            <label>ประเภท / รุ่น *</label>
+            <input type="text" id="edit-app-division" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>ชื่อผู้ควบคุมทีม (โค้ช) *</label>
+            <input type="text" id="edit-app-coachName" required>
+          </div>
+          <div class="form-group">
+            <label>โรงเรียน / สถาบัน *</label>
+            <input type="text" id="edit-app-institution" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>เบอร์โทรโค้ช</label>
+            <input type="text" id="edit-app-coachPhone">
+          </div>
+          <div class="form-group">
+            <label>อีเมลโค้ช / Size เสื้อโค้ช</label>
+            <input type="text" id="edit-app-coachEmail">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ข้อมูลผู้เข้าแข่งขันคนที่ 1 *</label>
+          <input type="text" id="edit-app-member1" required>
+        </div>
+        <div class="form-group">
+          <label>ข้อมูลผู้เข้าแข่งขันคนที่ 2</label>
+          <input type="text" id="edit-app-member2">
+        </div>
+        <div class="form-group">
+          <label>ลิงก์สลิปโอนเงิน (<a id="edit-app-slipLink" href="#" target="_blank" style="color:#39C6F4;">คลิกเปิดดูรูปสลิป</a>)</label>
+          <input type="text" id="edit-app-slipUrl" readonly>
+        </div>
+        <div class="form-group">
+          <label>ข้อมูลออกใบเสร็จ / ใบกำกับภาษี</label>
+          <textarea id="edit-app-taxInfo" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>หมายเหตุ</label>
+          <input type="text" id="edit-app-note">
+        </div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <button type="submit" class="btn-submit-full">💾 บันทึกการเปลี่ยนแปลง</button>
+          <button type="button" id="btn-delete-applicant-modal" class="btn-danger-sm" style="padding:0 20px;" onclick="deleteCurrentApplicant()">🗑️ ลบทีมนี้</button>
+        </div>
+      </form>
     </div>
   </div>
 
