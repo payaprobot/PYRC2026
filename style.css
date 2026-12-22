@@ -2134,3 +2134,128 @@ body.is-admin-mode .clickable-team-name:hover {
 .tier-lg .sponsor-circle img { max-height: 110px !important; max-width: 210px !important; }
 .tier-md .sponsor-circle img { max-height: 85px !important; max-width: 170px !important; }
 .tier-sm .sponsor-circle img { max-height: 65px !important; max-width: 140px !important; }
+
+/* =========================================================
+   การ์ดประกาศรายชื่อผู้เข้าร่วม (TEAM CARDS — MAKER ROBOTICS STYLE)
+========================================================= */
+.applicants-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =========================================================
+   PYRC 2027 SIGNATURE TEAM CARD (ดีไซน์เฉพาะตัว คุมโทน 7 สีหลัก)
+========================================================= */
+.applicants-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 20px;
+}
+
+.team-list-card {
+  background: linear-gradient(135deg, rgba(0, 68, 125, 0.78) 0%, rgba(0, 109, 170, 0.45) 100%);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(57, 198, 244, 0.35);
+  border-left: 5px solid #39C6F4; /* แถบไซไฟด้านซ้าย */
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 24, 46, 0.45);
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.team-list-card:hover {
+  border-color: #39C6F4;
+  box-shadow: 0 10px 30px rgba(0, 166, 224, 0.35);
+  transform: translateY(-3px);
+}
+
+.team-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(115, 136, 153, 0.35); /* Steel Gray */
+}
+
+.pyrc-team-id-pill {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #02182e;
+  background: linear-gradient(90deg, #00A6E0, #39C6F4);
+  padding: 4px 12px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+}
+
+.pyrc-team-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #EDF3F7; /* Silver White */
+}
+
+.pyrc-cat-tag {
+  font-size: 0.8rem;
+  color: #39C6F4;
+  background: rgba(0, 68, 125, 0.8);
+  border: 1px solid rgba(0, 166, 224, 0.5);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.pyrc-member-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+
+.pyrc-role-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.pyrc-role-badge.player {
+  background: rgba(0, 166, 224, 0.2);
+  color: #39C6F4;
+  border: 1px solid #00A6E0;
+}
+
+.pyrc-role-badge.coach {
+  background: rgba(115, 136, 153, 0.25); /* Steel Gray */
+  color: #EDF3F7;
+  border: 1px solid #738899;
+}
+
+.pyrc-name-th {
+  color: #EDF3F7;
+  font-weight: 500;
+}
+
+.pyrc-name-en {
+  color: #B8C5CF; /* Silver */
+  font-size: 0.85rem;
+}
+
+.pyrc-school-footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(115, 136, 153, 0.35);
+  font-size: 0.88rem;
+  color: #B8C5CF;
+}
+
+@media (max-width: 600px) {
+  .applicants-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

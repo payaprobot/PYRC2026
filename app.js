@@ -1551,11 +1551,12 @@ function getValidDriveImgUrl(url) {
   if (url.startsWith("data:image")) return url;
   const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
   if (match && match[1]) {
-    // ประกอบลิงก์แสดงภาพจาก Google Drive อย่างถูกต้อง
-    return "https://" + "https://google.com" + match[1] + "&sz=w1000";
+    const base = ["https://", "https://google.com", "/thumbnail?id="].join("");
+    return base + match[1] + "&sz=w1000";
   }
   return url;
 }
+
 
 // แปลงลิงก์รูปภาพทั้งหมดตอนดึงข้อมูลจาก Google Sheets
 const _finalApplySettings = applySettingsToUI;
@@ -1665,3 +1666,348 @@ disableAdminLiveMode = function () {
   renderAllSponsors();
   filterApplicants();
 };
+
+// =========================================================
+// ท่อนที่ 1: กำหนดจำนวนสมาชิกตามรายการแข่ง & ระบบตั้งรหัส Prefix โดยแอดมิน
+// =========================================================
+
+// กำหนดจำนวนผู้เข้าแข่งขันและรหัส Prefix เริ่มต้นของทั้ง 7 รายการ
+const CATEGORY_RULES_CONFIG = {
+  travel:        { prefix: "TRVL", min: 2, max: 2, label: "บังคับทีมละ 2 คน" },
+  soccer:        { prefix: "SC2V", min: 2, max: 2, label: "บังคับทีมละ 2 คน" },
+  sumo:          { prefix: "SUMO", min: 1, max: 1, label: "บังคับประเภทเดี่ยว 1 คน" },
+  linetracing:   { prefix: "LINE", min: 1, max: 1, label: "บังคับประเภทเดี่ยว 1 คน" },
+  ringmaster:    { prefix: "RING", min: 2, max: 2, label: "บังคับทีมละ 2 คน" },
+  ros:           { prefix: "ROS",  min: 1, max: 3, label: "1 - 3 คน (ยังไม่ฟิกจำนวนตายตัว)" },
+  aiselfdriving: { prefix: "AIDC", min: 1, max: 3, label: "1 - 3 คน (ยังไม่ฟิกจำนวนตายตัว)" }
+};
+
+let CUSTOM_PREFIXES = {};
+
+// 1. ปรับช่องกรอกผู้เข้าแข่งขันในฟอร์มรับสมัครทันทีที่เลือกรายการแข่งขัน
+const _origUpdateRegDivisions = updateRegDivisions;
+updateRegDivisions = function () {
+  _origUpdateRegDivisions();
+  const catId = document.getElementById("reg-category-select")?.value;
+  const rule = CATEGORY_RULES_CONFIG[catId] || { min: 1, max: 2, label: "กรุณากรอกข้อมูลผู้เข้าแข่งขัน" };
+
+  const hintEl = document.getElementById("team-size-hint");
+  if (hintEl) {
+    hintEl.textContent = catId ? `📌 เงื่อนไขรายการนี้: ${rule.label}` : "* กรุณาเลือกรายการแข่งขันใน STEP 3 เพื่อปรับจำนวนผู้เข้าแข่งขันอัตโนมัติ";
+  }
+
+  const m2Block = document.getElementById("member2-block");
+  const m3Block = document.getElementById("member3-block");
+  const m2Name = document.getElementById("member2Name");
+  const m2NameEn = document.getElementById("member2NameEn");
+  const m2Dob = document.getElementById("member2Dob");
+
+  // จัดการช่องคนที่ 2
+  if (m2Block) {
+    if (rule.max >= 2) {
+      m2Block.classList.remove("hidden");
+      const isReq2 = rule.min >= 2;
+      document.getElementById("member2-title").textContent = isReq2 ? "ผู้เข้าแข่งขันคนที่ 2 *" : "ผู้เข้าแข่งขันคนที่ 2 (เพิ่มเติมได้)";
+      document.querySelectorAll(".req-star-2").forEach(s => s.style.display = isReq2 ? "inline" : "none");
+      if (m2Name) m2Name.required = isReq2;
+      if (m2NameEn) m2NameEn.required = isReq2;
+      if (m2Dob) m2Dob.required = isReq2;
+    } else {
+      m2Block.classList.add("hidden");
+      if (m2Name) { m2Name.required = false; m2Name.value = ""; }
+      if (m2NameEn) { m2NameEn.required = false; m2NameEn.value = ""; }
+      if (m2Dob) { m2Dob.required = false; m2Dob.value = ""; }
+    }
+  }
+
+  // จัดการช่องคนที่ 3 (เปิดเฉพาะรายการที่ยังไม่ฟิกจำนวนคน)
+  if (m3Block) {
+    if (rule.max >= 3) {
+      m3Block.classList.remove("hidden");
+    } else {
+      m3Block.classList.add("hidden");
+      if (document.getElementById("member3Name")) document.getElementById("member3Name").value = "";
+      if (document.getElementById("member3NameEn")) document.getElementById("member3NameEn").value = "";
+      if (document.getElementById("member3Dob")) document.getElementById("member3Dob").value = "";
+    }
+  }
+};
+
+// 2. อัปเกรดการส่งฟอร์มรับสมัครให้รวมชื่อภาษาอังกฤษและสมาชิกคนที่ 1-3
+handleRegistrationSubmit = async function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById("submit-reg-btn");
+  const slipInput = document.getElementById("slip-file-input");
+
+  if (!GAS_WEB_APP_URL) return alert("⚠️ ยังไม่ได้ตั้งค่าลิงก์ GAS_WEB_APP_URL");
+
+  const originalBtnText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ กำลังอัปโหลดสลิปและบันทึกข้อมูล...";
+
+  try {
+    let slipBase64 = "", slipType = "";
+    if (slipInput && slipInput.files && slipInput.files[0]) {
+      const file = slipInput.files[0];
+      if (file.size > 5 * 1024 * 1024) throw new Error("ขนาดไฟล์สลิปใหญ่เกิน 5MB");
+      slipType = file.type;
+      slipBase64 = await fileToBase64(file);
+    }
+
+    const fd = new FormData(form);
+    const catSelect = document.getElementById("reg-category-select");
+    const categoryName = catSelect.options[catSelect.selectedIndex]?.text || fd.get("category");
+
+    // รวมชื่อไทย + ชื่ออังกฤษของโค้ช
+    const coachFull = `${fd.get("coachName").trim()} (${fd.get("coachNameEn").trim()})`;
+
+    // รวมข้อมูลผู้เข้าแข่งขันคนที่ 1, 2, 3 (ไทย + อังกฤษ)
+    const m1 = `${fd.get("member1Name").trim()} (${fd.get("member1NameEn").trim()}) [อายุ ${fd.get("member1Age") || "-"} ปี, เสื้อ ${fd.get("member1ShirtSize")}, โทร ${fd.get("member1Phone") || "-"}]`;
+    
+    let m2 = "";
+    if (fd.get("member2Name")?.trim()) {
+      m2 = `${fd.get("member2Name").trim()} (${fd.get("member2NameEn")?.trim() || "-"}) [อายุ ${fd.get("member2Age") || "-"} ปี, เสื้อ ${fd.get("member2ShirtSize")}, โทร ${fd.get("member2Phone") || "-"}]`;
+    }
+    if (fd.get("member3Name")?.trim()) {
+      const m3 = `${fd.get("member3Name").trim()} (${fd.get("member3NameEn")?.trim() || "-"}) [อายุ ${fd.get("member3Age") || "-"} ปี, เสื้อ ${fd.get("member3ShirtSize")}, โทร ${fd.get("member3Phone") || "-"}]`;
+      m2 = m2 ? `${m2} | ${m3}` : m3;
+    }
+
+    const needReceipt = document.getElementById("need-receipt-checkbox")?.checked ? "ต้องการ" : "ไม่ต้องการ";
+    const receiptDelivery = form.querySelector('input[name="receiptDelivery"]:checked')?.value || "";
+    const taxInfo = needReceipt === "ต้องการ"
+      ? `ชื่อ: ${fd.get("taxName")} | ที่อยู่: ${fd.get("taxAddress")} | เลขผู้เสียภาษี: ${fd.get("taxId") || "-"} | โทร: ${fd.get("taxPhone") || "-"} | อีเมล: ${fd.get("taxEmail") || "-"} | รับแบบ: ${receiptDelivery}`
+      : "-";
+
+    const payload = {
+      action: "register",
+      category: categoryName,
+      division: fd.get("division"),
+      teamName: fd.get("teamName").trim(),
+      coachName: coachFull,
+      institution: fd.get("institution").trim(),
+      coachPhone: fd.get("coachPhone"),
+      coachEmail: fd.get("coachEmail"),
+      coachShirt: fd.get("coachShirtSize"),
+      member1: m1,
+      member2: m2,
+      slipBase64, slipType, needReceipt, taxInfo,
+      note: fd.get("note") || "-"
+    };
+
+    const res = await fetch(GAS_WEB_APP_URL, { method: "POST", body: JSON.stringify(payload) });
+    const result = await res.json();
+
+    if (result.status === "success") {
+      form.reset();
+      updateFeeDisplay();
+      toggleReceiptFields();
+      openThankYouModal();
+      await loadSavedAdminSettings();
+    } else {
+      throw new Error(result.message || "เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+    }
+  } catch (err) {
+    alert("❌ ไม่สามารถลงทะเบียนได้: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalBtnText;
+  }
+};
+
+// =========================================================
+// ท่อนที่ 2: การ์ดแสดงรายชื่อทีมสไตล์ PYRC 2027 & ตั้งรหัส Prefix โดยแอดมิน
+// =========================================================
+
+// 1. ฟังก์ชันสร้างรหัสทีมอัตโนมัติ (เช่น SUMO-0001, SC2V-0002) ตาม Prefix ที่แอดมินตั้ง
+function getTeamPrefix(categoryName) {
+  const found = COMPETITION_DATA.find(c => categoryName.toUpperCase().includes(c.name.toUpperCase()));
+  if (found) {
+    if (CUSTOM_PREFIXES[found.id]) return CUSTOM_PREFIXES[found.id];
+    if (CATEGORY_RULES_CONFIG[found.id]) return CATEGORY_RULES_CONFIG[found.id].prefix;
+  }
+  return "PYRC";
+}
+
+// 2. ฟังก์ชันล้างข้อมูลส่วนตัว (ตัด [อายุ, เสื้อ, โทร] ออกให้เหลือเฉพาะ ชื่อไทย (English Name))
+function extractPublicName(rawStr) {
+  if (!rawStr) return "";
+  return rawStr.replace(/\[.*?\]/g, "").replace(/\(อายุ.*?\)/g, "").trim();
+}
+
+// แยกชื่อไทย กับ ชื่ออังกฤษ เพื่อจัดสีให้สวยงามตาม Brand Palette
+function formatDualLangName(cleanName) {
+  const match = cleanName.match(/^(.*?)\((.*?)\)$/);
+  if (match) {
+    return `<span class="pyrc-name-th">${match[1].trim()}</span> <span class="pyrc-name-en">(${match[2].trim()})</span>`;
+  }
+  return `<span class="pyrc-name-th">${cleanName}</span>`;
+}
+
+// 3. แสดงการ์ดรายชื่อผู้เข้าร่วม (ดีไซน์เฉพาะตัว PYRC 2027)
+renderApplicantsTable = function (data) {
+  const container = document.getElementById("applicants-cards-container");
+  if (!container) return;
+
+  const isAdmin = document.body.classList.contains("is-admin-mode");
+  const listToShow = isAdmin ? allRegistrationsList : data;
+
+  if (!listToShow || listToShow.length === 0) {
+    container.innerHTML = `<div class="glass-card text-center" style="grid-column: 1 / -1;">ยังไม่มีรายชื่อผู้สมัคร</div>`;
+    return;
+  }
+
+  // นับลำดับแยกตามรหัส Prefix ของแต่ละรายการ
+  const prefixCounters = {};
+
+  container.innerHTML = listToShow.map((item) => {
+    const catFull = isAdmin ? `${item.category} (${item.division})` : item.category;
+    const teamName = isAdmin ? item.teamName : item.team;
+    const schoolName = isAdmin ? item.institution : item.school;
+    const coachClean = extractPublicName(isAdmin ? item.coachName : item.coach);
+
+    // สร้างรหัสทีม (เช่น SUMO-0001)
+    const prefix = getTeamPrefix(catFull);
+    prefixCounters[prefix] = (prefixCounters[prefix] || 0) + 1;
+    const teamCode = `${prefix}-${String(prefixCounters[prefix]).padStart(4, "0")}`;
+
+    // แยกรายชื่อผู้เข้าแข่งขัน (รองรับ 1 - 3 คน และซ่อนข้อมูลส่วนตัวทั้งหมด)
+    let rawMembers = [];
+    if (isAdmin) {
+      if (item.member1) rawMembers.push(item.member1);
+      if (item.member2) item.member2.split("|").forEach(m => rawMembers.push(m));
+    } else if (item.members) {
+      // แยกสมาชิกกรณีมีหลายคน
+      rawMembers = item.members.split(/\]\s*,\s*|\s*\|\s*/).map(m => m.endsWith("]") ? m : m + "]");
+    }
+
+    const membersHtml = rawMembers
+      .map(m => extractPublicName(m))
+      .filter(Boolean)
+      .map((name, idx) => `
+        <div class="pyrc-member-line">
+          <span class="pyrc-role-badge player">ผู้เข้าแข่งขัน ${idx + 1}</span>
+          <div>${formatDualLangName(name)}</div>
+        </div>
+      `).join("");
+
+    // ป้ายสถานะและปุ่มลบ (แสดงเฉพาะตอนอยู่ในโหมดแอดมิน)
+    let adminControlsHtml = "";
+    if (isAdmin) {
+      const pillClass = item.status === "ยืนยันแล้ว" ? "approved" : (item.status === "สลิปไม่ถูกต้อง" ? "rejected" : "pending");
+      adminControlsHtml = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="status-pill ${pillClass}">${item.status}</span>
+          <button class="btn-danger-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="event.stopPropagation(); quickDeleteApplicant(${item.rowIndex}, '${teamName.replace(/'/g, "")}')" title="ลบทีมนี้">🗑️</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="team-list-card" ${isAdmin ? `onclick="openEditApplicantModal(${item.rowIndex})" title="คลิกเพื่อดูข้อมูลละเอียดและแก้ไข"` : ""}>
+        <div class="team-card-top">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="pyrc-team-id-pill">${teamCode}</span>
+            <span class="pyrc-team-title">${teamName}</span>
+          </div>
+          ${adminControlsHtml}
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <span class="pyrc-cat-tag">🏆 ${catFull}</span>
+        </div>
+
+        <div class="team-members-list">
+          ${membersHtml}
+          <div class="pyrc-member-line" style="margin-top:4px;">
+            <span class="pyrc-role-badge coach">โค้ช / ผู้ควบคุมทีม</span>
+            <div>${formatDualLangName(coachClean)}</div>
+          </div>
+        </div>
+
+        <div class="pyrc-school-footer">
+          🏫 สถาบัน / สังกัด: <strong style="color:#EDF3F7;">${schoolName}</strong>
+        </div>
+      </div>
+    `;
+  }).join("");
+};
+
+// 4. แทรกช่องตั้งค่ารหัสนำหน้า (Prefix) ในแผงควบคุมแอดมิน (Admin Dashboard)
+function injectPrefixSettingsUI() {
+  const controlPanel = document.getElementById("admin-tab-control");
+  if (!controlPanel || document.getElementById("prefix-config-box")) return;
+
+  const rowsHtml = COMPETITION_DATA.map(cat => {
+    const defVal = CUSTOM_PREFIXES[cat.id] || CATEGORY_RULES_CONFIG[cat.id]?.prefix || "PYRC";
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <span style="font-size:0.88rem; color:#EDF3F7;">${cat.name}</span>
+        <input type="text" id="prefix-input-${cat.id}" value="${defVal}" maxlength="8" style="width:110px; text-transform:uppercase; text-align:center; padding:5px 8px;">
+      </div>
+    `;
+  }).join("");
+
+  const submitBtn = controlPanel.querySelector("button[onclick='saveAdminSettings()']");
+  if (submitBtn) {
+    submitBtn.insertAdjacentHTML("beforebegin", `
+      <div id="prefix-config-box" style="background:rgba(2,24,46,0.6); border:1px solid rgba(57,198,244,0.35); border-radius:12px; padding:15px; margin:15px 0;">
+        <label style="color:#39C6F4; font-weight:700; margin-bottom:10px; display:block;">🏷️ ตั้งค่ารหัสนำหน้าทีม (Prefix) ของแต่ละรายการ</label>
+        ${rowsHtml}
+      </div>
+    `);
+  }
+}
+
+// บันทึกและโหลดค่า Prefix ร่วมกับ Google Sheets
+const _prefixSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  COMPETITION_DATA.forEach(cat => {
+    const inp = document.getElementById("prefix-input-" + cat.id);
+    if (inp && inp.value.trim()) {
+      CUSTOM_PREFIXES[cat.id] = inp.value.trim().toUpperCase();
+    }
+  });
+
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.customPrefixes = JSON.stringify(CUSTOM_PREFIXES);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+  filterApplicants();
+  await _prefixSaveLive(silent);
+};
+
+const _prefixSaveMain = saveAdminSettings;
+saveAdminSettings = async function () {
+  COMPETITION_DATA.forEach(cat => {
+    const inp = document.getElementById("prefix-input-" + cat.id);
+    if (inp && inp.value.trim()) {
+      CUSTOM_PREFIXES[cat.id] = inp.value.trim().toUpperCase();
+    }
+  });
+  await _prefixSaveMain();
+  await saveAllLiveChanges(true);
+};
+
+const _prefixApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _prefixApplySettings(data);
+  if (data && data.customPrefixes) {
+    try {
+      CUSTOM_PREFIXES = typeof data.customPrefixes === "string" ? JSON.parse(data.customPrefixes) : data.customPrefixes;
+      COMPETITION_DATA.forEach(cat => {
+        const inp = document.getElementById("prefix-input-" + cat.id);
+        if (inp && CUSTOM_PREFIXES[cat.id]) inp.value = CUSTOM_PREFIXES[cat.id];
+      });
+    } catch (e) { console.error(e); }
+  }
+  filterApplicants();
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  injectPrefixSettingsUI();
+  updateRegDivisions();
+});
+

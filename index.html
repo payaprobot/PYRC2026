@@ -411,25 +411,11 @@
           <button class="btn-glow-primary btn-sm" onclick="openEditApplicantModal(null)">➕ เพิ่มผู้เข้าแข่งขันใหม่</button>
         </div>
 
-        <div class="glass-card table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>ลำดับ</th>
-                <th>รายการ / รุ่น</th>
-                <th>ชื่อทีม</th>
-                <th>ชื่อผู้เข้าร่วม</th>
-                <th>โค้ช / ผู้ควบคุมทีม</th>
-                <th>สถาบัน / สังกัด</th>
-              </tr>
-            </thead>
-            <tbody id="applicants-table-body">
-              <tr>
-                <td colspan="6" class="text-center">กำลังโหลดข้อมูลรายชื่อผู้เข้าร่วม...</td>
-              </tr>
-            </tbody>
-          </table>
+                <!-- พื้นที่แสดงการ์ดรายชื่อทีม -->
+        <div id="applicants-cards-container" class="applicants-cards-grid">
+          <div class="glass-card text-center" style="grid-column: 1 / -1;">กำลังโหลดข้อมูลรายชื่อผู้เข้าร่วม...</div>
         </div>
+
       </div>
     </section>
 
@@ -449,18 +435,24 @@
         </div>
 
         <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="register-form-grid">
-          <!-- คอลัมน์ซ้าย: STEP 1 และ STEP 2 -->
+                    <!-- คอลัมน์ซ้าย: STEP 1 และ STEP 2 -->
           <div class="form-col">
             <div class="glass-card step-card">
               <span class="step-badge">STEP 1</span>
               <h3>ข้อมูล ครู / อาจารย์ / ผู้ควบคุมทีม</h3>
-              <div class="form-group">
-                <label>ชื่อ - นามสกุล ผู้ควบคุมทีม *</label>
-                <input type="text" name="coachName" required placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>ชื่อ - นามสกุล ผู้ควบคุมทีม (ภาษาไทย) *</label>
+                  <input type="text" name="coachName" required placeholder="เช่น อ.สมชาย รักเรียน">
+                </div>
+                <div class="form-group">
+                  <label>ชื่อ - นามสกุล ภาษาอังกฤษ (English) *</label>
+                  <input type="text" name="coachNameEn" required placeholder="e.g. Somchai Rakrian">
+                </div>
               </div>
               <div class="form-group">
                 <label>โรงเรียน / สถาบัน / สังกัด *</label>
-                <input type="text" name="institution" required placeholder="ระบุชื่อโรงเรียนหรือสังกัด">
+                <input type="text" name="institution" required placeholder="ระบุชื่อโรงเรียนหรือสังกัด (ภาษาไทยหรืออังกฤษ)">
               </div>
               <div class="form-row-2">
                 <div class="form-group">
@@ -485,82 +477,147 @@
               </div>
             </div>
 
-                        <div class="glass-card step-card">
+            <div class="glass-card step-card">
               <span class="step-badge">STEP 2</span>
               <h3>ข้อมูลทีมและผู้เข้าแข่งขัน</h3>
               <div class="form-group">
                 <label>ชื่อทีม (Team Name) *</label>
                 <input type="text" name="teamName" required placeholder="ตั้งชื่อทีมของคุณ">
               </div>
+              <p id="team-size-hint" style="color: var(--cyan-glow); font-size: 0.9rem; margin-bottom: 10px;">
+                * กรุณาเลือกรายการแข่งขันใน STEP 3 เพื่อปรับจำนวนผู้เข้าแข่งขันอัตโนมัติ
+              </p>
 
-              <div class="sub-divider">ผู้เข้าแข่งขันคนที่ 1 *</div>
-              <div class="form-group">
-                <label>ชื่อ - นามสกุล ผู้เข้าแข่งขันคนที่ 1 *</label>
-                <input type="text" name="member1Name" required placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล">
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>วัน / เดือน / ปี เกิด *</label>
-                  <input type="date" name="member1Dob" required onchange="calculateAge(this, 'member1Age')">
+              <!-- ผู้เข้าแข่งขันคนที่ 1 -->
+              <div id="member1-block">
+                <div class="sub-divider">ผู้เข้าแข่งขันคนที่ 1 *</div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>ชื่อ - นามสกุล (ภาษาไทย) *</label>
+                    <input type="text" name="member1Name" required placeholder="ชื่อ-นามสกุล ภาษาไทย">
+                  </div>
+                  <div class="form-group">
+                    <label>ชื่อ - นามสกุล ภาษาอังกฤษ *</label>
+                    <input type="text" name="member1NameEn" required placeholder="Full Name in English">
+                  </div>
                 </div>
-                <div class="form-group">
-                  <label>อายุ (ปี)</label>
-                  <input type="number" id="member1Age" name="member1Age" readonly placeholder="คำนวณอัตโนมัติ">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>วัน / เดือน / ปี เกิด *</label>
+                    <input type="date" name="member1Dob" required onchange="calculateAge(this, 'member1Age')">
+                  </div>
+                  <div class="form-group">
+                    <label>อายุ (ปี)</label>
+                    <input type="number" id="member1Age" name="member1Age" readonly placeholder="คำนวณอัตโนมัติ">
+                  </div>
                 </div>
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>เบอร์โทร</label>
-                  <input type="tel" name="member1Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
-                </div>
-                <div class="form-group">
-                  <label>SIZE เสื้อ</label>
-                  <select name="member1ShirtSize">
-                    <option value="SS">SS (รอบอก 34")</option>
-                    <option value="S">S (รอบอก 36")</option>
-                    <option value="M" selected>M (รอบอก 38")</option>
-                    <option value="L">L (รอบอก 40")</option>
-                    <option value="XL">XL (รอบอก 42")</option>
-                    <option value="2XL">2XL (รอบอก 44")</option>
-                  </select>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>เบอร์โทร</label>
+                    <input type="tel" name="member1Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
+                  </div>
+                  <div class="form-group">
+                    <label>SIZE เสื้อ</label>
+                    <select name="member1ShirtSize">
+                      <option value="SS">SS (รอบอก 34")</option>
+                      <option value="S">S (รอบอก 36")</option>
+                      <option value="M" selected>M (รอบอก 38")</option>
+                      <option value="L">L (รอบอก 40")</option>
+                      <option value="XL">XL (รอบอก 42")</option>
+                      <option value="2XL">2XL (รอบอก 44")</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              <div class="sub-divider">ผู้เข้าแข่งขันคนที่ 2 (ถ้ามี)</div>
-              <div class="form-group">
-                <label>ชื่อ - นามสกุล ผู้เข้าแข่งขันคนที่ 2</label>
-                <input type="text" name="member2Name" placeholder="เว้นว่างได้หากลงแข่งประเภทเดี่ยว">
+              <!-- ผู้เข้าแข่งขันคนที่ 2 (เปิด-ปิดอัตโนมัติตามรายการแข่ง) -->
+              <div id="member2-block">
+                <div class="sub-divider" id="member2-title">ผู้เข้าแข่งขันคนที่ 2</div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>ชื่อ - นามสกุล (ภาษาไทย) <span class="req-star-2">*</span></label>
+                    <input type="text" id="member2Name" name="member2Name" placeholder="ชื่อ-นามสกุล ภาษาไทย">
+                  </div>
+                  <div class="form-group">
+                    <label>ชื่อ - นามสกุล ภาษาอังกฤษ <span class="req-star-2">*</span></label>
+                    <input type="text" id="member2NameEn" name="member2NameEn" placeholder="Full Name in English">
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>วัน / เดือน / ปี เกิด <span class="req-star-2">*</span></label>
+                    <input type="date" id="member2Dob" name="member2Dob" onchange="calculateAge(this, 'member2Age')">
+                  </div>
+                  <div class="form-group">
+                    <label>อายุ (ปี)</label>
+                    <input type="number" id="member2Age" name="member2Age" readonly placeholder="คำนวณอัตโนมัติ">
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>เบอร์โทร</label>
+                    <input type="tel" name="member2Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
+                  </div>
+                  <div class="form-group">
+                    <label>SIZE เสื้อ</label>
+                    <select name="member2ShirtSize">
+                      <option value="-">- ไม่ระบุ -</option>
+                      <option value="SS">SS (รอบอก 34")</option>
+                      <option value="S">S (รอบอก 36")</option>
+                      <option value="M">M (รอบอก 38")</option>
+                      <option value="L">L (รอบอก 40")</option>
+                      <option value="XL">XL (รอบอก 42")</option>
+                      <option value="2XL">2XL (รอบอก 44")</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>วัน / เดือน / ปี เกิด</label>
-                  <input type="date" name="member2Dob" onchange="calculateAge(this, 'member2Age')">
+
+              <!-- ผู้เข้าแข่งขันคนที่ 3 (เปิดเฉพาะรายการที่ยังไม่ฟิกจำนวนคน) -->
+              <div id="member3-block" class="hidden">
+                <div class="sub-divider">ผู้เข้าแข่งขันคนที่ 3 (เพิ่มเติมได้)</div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>ชื่อ - นามสกุล (ภาษาไทย)</label>
+                    <input type="text" id="member3Name" name="member3Name" placeholder="ชื่อ-นามสกุล ภาษาไทย">
+                  </div>
+                  <div class="form-group">
+                    <label>ชื่อ - นามสกุล ภาษาอังกฤษ</label>
+                    <input type="text" id="member3NameEn" name="member3NameEn" placeholder="Full Name in English">
+                  </div>
                 </div>
-                <div class="form-group">
-                  <label>อายุ (ปี)</label>
-                  <input type="number" id="member2Age" name="member2Age" readonly placeholder="คำนวณอัตโนมัติ">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>วัน / เดือน / ปี เกิด</label>
+                    <input type="date" id="member3Dob" name="member3Dob" onchange="calculateAge(this, 'member3Age')">
+                  </div>
+                  <div class="form-group">
+                    <label>อายุ (ปี)</label>
+                    <input type="number" id="member3Age" name="member3Age" readonly placeholder="คำนวณอัตโนมัติ">
+                  </div>
                 </div>
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label>เบอร์โทร</label>
-                  <input type="tel" name="member2Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
-                </div>
-                <div class="form-group">
-                  <label>SIZE เสื้อ</label>
-                  <select name="member2ShirtSize">
-                    <option value="-">- ไม่ระบุ -</option>
-                    <option value="SS">SS (รอบอก 34")</option>
-                    <option value="S">S (รอบอก 36")</option>
-                    <option value="M">M (รอบอก 38")</option>
-                    <option value="L">L (รอบอก 40")</option>
-                    <option value="XL">XL (รอบอก 42")</option>
-                    <option value="2XL">2XL (รอบอก 44")</option>
-                  </select>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>เบอร์โทร</label>
+                    <input type="tel" name="member3Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
+                  </div>
+                  <div class="form-group">
+                    <label>SIZE เสื้อ</label>
+                    <select name="member3ShirtSize">
+                      <option value="-">- ไม่ระบุ -</option>
+                      <option value="SS">SS (รอบอก 34")</option>
+                      <option value="S">S (รอบอก 36")</option>
+                      <option value="M">M (รอบอก 38")</option>
+                      <option value="L">L (รอบอก 40")</option>
+                      <option value="XL">XL (รอบอก 42")</option>
+                      <option value="2XL">2XL (รอบอก 44")</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+
 
           <!-- คอลัมน์ขวา: QR ชำระเงิน, STEP 3, และใบกำกับภาษี -->
           <div class="form-col">
