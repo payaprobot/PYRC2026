@@ -2259,3 +2259,36 @@ body.is-admin-mode .clickable-team-name:hover {
   }
 }
 
+/* =========================================================
+   ปรับการ์ดรายชื่อทีมให้โปร่งแสงนุ่มนวล ไม่เด่นกลบฉากหลัง และเว้นระยะขอบสวยขึ้น
+========================================================= */
+.applicants-cards-grid {
+  padding: 0 24px !important; /* เว้นระยะห่างจากขอบซ้าย-ขวาให้สมดุล */
+  gap: 24px !important;
+}
+
+.team-list-card {
+  background: rgba(2, 24, 46, 0.42) !important; /* โปร่งแสงนวลๆ เห็นฉากหลังทะลุได้ ไม่เด่นแย่งซีน */
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(57, 198, 244, 0.25) !important;
+  border-left: 3px solid rgba(57, 198, 244, 0.7) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+  padding: 22px 26px !important;
+}
+
+.team-list-card:hover {
+  background: rgba(0, 68, 125, 0.52) !important;
+  border-color: rgba(57, 198, 244, 0.55) !important;
+  box-shadow: 0 8px 24px rgba(0, 166, 224, 0.2) !important;
+}
+
+/* ปรับแถบเครื่องมือแอดมินด้านล่างให้อ่านง่ายและเว้นระยะขอบล่างไม่ให้ทับ Footer */
+body.is-admin-mode {
+  padding-bottom: 65px !important;
+}
+
+.admin-bar-left select {
+  background: #00447D !important;
+  color: #EDF3F7 !important;
+  border: 1px solid #39C6F4 !important;
+}
