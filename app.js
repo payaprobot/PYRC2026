@@ -1,3 +1,5 @@
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyLBQG-RZr_S3sctVa8cG8uY2eYvV_SPSJqZSmQUpfyxE9vlEucms9UgplSA-hNI1zR/exec";
+
 const COMPETITION_DATA = [
   { id: "travel", name: "ROBOT TRAVEL CHIANG MAI", emoji: "🤖", img: "assets/bot-travel.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 1200 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 1500 }], format: "หุ่นยนต์อัตโนมัติปฏิบัติภารกิจท่องเที่ยวและขนส่งตามจุดสำคัญในจังหวัดเชียงใหม่", size: "ไม่เกิน 25 x 25 x 25 ซม. น้ำหนักไม่เกิน 1,500 กรัม", scoring: "นับคะแนนจากการทำภารกิจสำเร็จและเวลาที่ใช้น้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
   { id: "soccer", name: "SOCCER 2V2", emoji: "⚽", img: "assets/bot-soccer.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior (ไม่เกิน 12 ปี)", fee: 1500 }, { name: "รุ่น Open (ไม่จำกัดอายุ)", fee: 1800 }], format: "แข่งขันฟุตบอลหุ่นยนต์บังคับมือประเภททีม 2 ต่อ 2 ครึ่งละ 3 นาที", size: "เส้นผ่านศูนย์กลางไม่เกิน 22 ซม. น้ำหนักไม่เกิน 1,000 กรัม", scoring: "ทีมที่ทำประตูได้มากกว่าเมื่อหมดเวลาจะเป็นฝ่ายชนะ", pdfUrl: "#", bracketUrl: "" },
@@ -278,18 +280,7 @@ function closeModal(id) {
 
 function openThankYouModal() { openModal("thankyou-modal"); }
 
-function handleAdminLogin(e) {
-  e.preventDefault();
-  const user = document.getElementById("admin-user").value.trim();
-  const pass = document.getElementById("admin-pass").value.trim();
-  if (user === "admin" && pass === "pyrc2027") {
-    localStorage.setItem("pyrc_admin_logged_in", "true");
-    closeModal("admin-login-modal");
-    openModal("admin-dashboard-modal");
-  } else {
-    alert("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
-  }
-}
+
 
 function handleAdminLogout() {
   localStorage.removeItem("pyrc_admin_logged_in");
@@ -325,114 +316,134 @@ function previewAdminLogo(input, selector) {
   }
 }
 
-function saveAdminSettings() {
+async function handleAdminLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById("admin-user").value.trim();
+  const pass = document.getElementById("admin-pass").value.trim();
+
+  // หากยังไม่ได้ใส่ลิงก์ Google Sheets ให้ใช้รหัสสำรอง
+  if (!GAS_WEB_APP_URL) {
+    if (user === "admin" && pass === "pyrc2027") {
+      localStorage.setItem("pyrc_admin_logged_in", "true");
+      closeModal("admin-login-modal");
+      openModal("admin-dashboard-modal");
+    } else {
+      alert("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    }
+    return;
+  }
+
+  // เช็กรหัสผ่านกับแท็บ AdminConfig ใน Google Sheets
   try {
-    const status = document.getElementById("admin-reg-status")?.value || "OPEN";
-    const target = document.getElementById("admin-countdown-target")?.value || "";
-    const regDate = document.getElementById("admin-reg-date-input")?.value.trim() || "";
-    const announce = document.getElementById("admin-announcement-input")?.value.trim() || "";
-    const homeTitle = document.getElementById("admin-home-title-input")?.value.trim() || "";
-    const homeDesc = document.getElementById("admin-home-desc-input")?.value.trim() || "";
-
-    if (target) {
-      const cleanTarget = target.length === 16 ? target + ":00" : target;
-      initCountdown(cleanTarget);
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "login", user, pass })
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      localStorage.setItem("pyrc_admin_logged_in", "true");
+      closeModal("admin-login-modal");
+      openModal("admin-dashboard-modal");
+    } else {
+      alert("❌ " + (result.message || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"));
     }
-
-    const regTextSpan = document.getElementById("reg-date-text");
-    if (regTextSpan && regDate) regTextSpan.textContent = regDate;
-
-    const bar = document.getElementById("announcement-bar");
-    const barText = document.getElementById("announcement-text");
-    if (bar && barText) {
-      if (announce) {
-        barText.textContent = "📢 | " + announce;
-        bar.classList.remove("hidden");
-      } else {
-        bar.classList.add("hidden");
-      }
-    }
-
-    if (homeTitle && document.getElementById("home-about-title")) {
-      document.getElementById("home-about-title").textContent = homeTitle;
-    }
-    if (homeDesc && document.getElementById("home-about-desc")) {
-      document.getElementById("home-about-desc").innerHTML = homeDesc.replace(/\n/g, "<br>");
-    }
-
-    const closedBox = document.getElementById("registration-closed-box");
-    if (closedBox) closedBox.classList.toggle("hidden", status === "OPEN");
-
-    localStorage.setItem("pyrc_admin_settings", JSON.stringify({
-      status, target, regDate, announce, homeTitle, homeDesc
-    }));
-
-    alert("✅ บันทึกการตั้งค่าสำเร็จ! (รีเฟรชหน้าเว็บค่าจะยังอยู่ทั้งหมด)");
   } catch (err) {
-    alert("❌ เกิดข้อผิดพลาดในการบันทึก: " + err.message);
+    alert("⚠️ เชื่อมต่อระบบหลังบ้านไม่สำเร็จ: " + err.message);
   }
 }
 
-function loadSavedAdminSettings() {
-  try {
-    const raw = localStorage.getItem("pyrc_admin_settings");
-    if (!raw) return;
-    const data = JSON.parse(raw);
+async function saveAdminSettings() {
+  const settingsObj = {
+    status: document.getElementById("admin-reg-status")?.value || "OPEN",
+    target: document.getElementById("admin-countdown-target")?.value || "",
+    regDate: document.getElementById("admin-reg-date-input")?.value.trim() || "",
+    announce: document.getElementById("admin-announcement-input")?.value.trim() || "",
+    homeTitle: document.getElementById("admin-home-title-input")?.value.trim() || "",
+    homeDesc: document.getElementById("admin-home-desc-input")?.value.trim() || ""
+  };
 
-    if (data.status && document.getElementById("admin-reg-status")) {
-      document.getElementById("admin-reg-status").value = data.status;
-      const closedBox = document.getElementById("registration-closed-box");
-      if (closedBox) closedBox.classList.toggle("hidden", data.status === "OPEN");
+  applySettingsToUI(settingsObj);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(settingsObj));
+
+  // ส่งไปบันทึกทับลงแท็บ Settings ใน Google Sheets เพื่อให้ซิงก์ทุกเครื่อง
+  if (GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveSettings", settings: settingsObj })
+      });
+      alert("✅ บันทึกและซิงก์ข้อมูลขึ้น Google Sheets สำเร็จ! (ทุกเครื่องจะเห็นค่านี้ทันที)");
+    } catch (err) {
+      alert("⚠️ บันทึกในเครื่องแล้ว แต่ส่งขึ้น Google Sheets ไม่สำเร็จ: " + err.message);
     }
+  } else {
+    alert("✅ บันทึกในเครื่องนี้แล้ว (กรุณาใส่ GAS_WEB_APP_URL เพื่อซิงก์ข้ามเครื่อง)");
+  }
+}
 
-    if (data.target && document.getElementById("admin-countdown-target")) {
-      document.getElementById("admin-countdown-target").value = data.target;
-      const cleanTarget = data.target.length === 16 ? data.target + ":00" : data.target;
-      initCountdown(cleanTarget);
+function applySettingsToUI(data) {
+  if (!data) return;
+  if (data.status && document.getElementById("admin-reg-status")) {
+    document.getElementById("admin-reg-status").value = data.status;
+    const closedBox = document.getElementById("registration-closed-box");
+    if (closedBox) closedBox.classList.toggle("hidden", data.status === "OPEN");
+  }
+  if (data.target && document.getElementById("admin-countdown-target")) {
+    document.getElementById("admin-countdown-target").value = data.target;
+    const cleanTarget = data.target.length === 16 ? data.target + ":00" : data.target;
+    initCountdown(cleanTarget);
+  }
+  if (data.regDate) {
+    if (document.getElementById("admin-reg-date-input")) document.getElementById("admin-reg-date-input").value = data.regDate;
+    if (document.getElementById("reg-date-text")) document.getElementById("reg-date-text").textContent = data.regDate;
+  }
+  const bar = document.getElementById("announcement-bar");
+  const barText = document.getElementById("announcement-text");
+  if (bar && barText && data.announce !== undefined) {
+    if (document.getElementById("admin-announcement-input")) document.getElementById("admin-announcement-input").value = data.announce;
+    if (data.announce) {
+      barText.textContent = "📢 | " + data.announce;
+      bar.classList.remove("hidden");
+    } else {
+      bar.classList.add("hidden");
     }
+  }
+  if (data.homeTitle) {
+    if (document.getElementById("admin-home-title-input")) document.getElementById("admin-home-title-input").value = data.homeTitle;
+    if (document.getElementById("home-about-title")) document.getElementById("home-about-title").textContent = data.homeTitle;
+  }
+  if (data.homeDesc) {
+    if (document.getElementById("admin-home-desc-input")) document.getElementById("admin-home-desc-input").value = data.homeDesc;
+    if (document.getElementById("home-about-desc")) document.getElementById("home-about-desc").innerHTML = data.homeDesc.replace(/\n/g, "<br>");
+  }
+}
 
-    if (data.regDate) {
-      if (document.getElementById("admin-reg-date-input")) document.getElementById("admin-reg-date-input").value = data.regDate;
-      if (document.getElementById("reg-date-text")) document.getElementById("reg-date-text").textContent = data.regDate;
-    }
+async function loadSavedAdminSettings() {
+  // 1. โหลดค่าจากในเครื่องขึ้นมาแสดงก่อนทันทีเพื่อความรวดเร็ว
+  const raw = localStorage.getItem("pyrc_admin_settings");
+  if (raw) applySettingsToUI(JSON.parse(raw));
 
-    const bar = document.getElementById("announcement-bar");
-    const barText = document.getElementById("announcement-text");
-    if (bar && barText && data.announce !== undefined) {
-      if (document.getElementById("admin-announcement-input")) document.getElementById("admin-announcement-input").value = data.announce;
-      if (data.announce) {
-        barText.textContent = "📢 | " + data.announce;
-        bar.classList.remove("hidden");
-      } else {
-        bar.classList.add("hidden");
-      }
-    }
-
-    if (data.homeTitle) {
-      if (document.getElementById("admin-home-title-input")) document.getElementById("admin-home-title-input").value = data.homeTitle;
-      if (document.getElementById("home-about-title")) document.getElementById("home-about-title").textContent = data.homeTitle;
-    }
-
-    if (data.homeDesc) {
-      if (document.getElementById("admin-home-desc-input")) document.getElementById("admin-home-desc-input").value = data.homeDesc;
-      if (document.getElementById("home-about-desc")) document.getElementById("home-about-desc").innerHTML = data.homeDesc.replace(/\n/g, "<br>");
-    }
-
-    [".hero-logo-img", "#brand-logo img"].forEach(sel => {
-      const savedImg = localStorage.getItem("saved_logo_" + sel);
-      if (savedImg) {
-        const img = document.querySelector(sel);
-        if (img) {
-          img.src = savedImg;
-          img.style.display = "inline-block";
-          if (img.nextElementSibling) img.nextElementSibling.style.display = "none";
+  // 2. ดึงค่าล่าสุดจาก Google Sheets มาอัปเดตทับ (ซิงก์ออนไลน์ทุกเครื่อง)
+  if (GAS_WEB_APP_URL) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL);
+      const result = await res.json();
+      if (result.status === "success") {
+        if (result.settings && Object.keys(result.settings).length > 0) {
+          applySettingsToUI(result.settings);
+          localStorage.setItem("pyrc_admin_settings", JSON.stringify(result.settings));
+        }
+        if (result.applicants && result.applicants.length > 0) {
+          applicantsList = result.applicants;
+          renderApplicantsTable(applicantsList);
         }
       }
-    });
-  } catch (e) {
-    console.error("Load settings error:", e);
+    } catch (e) {
+      console.error("Sync Google Sheets failed:", e);
+    }
   }
 }
+
 
 function saveAdminBracket() {
   const cat = COMPETITION_DATA.find(c => c.id === document.getElementById("admin-bracket-cat").value);
@@ -462,3 +473,195 @@ function initDriftingLeaves() {
   spawnLeaf();
   setTimeout(spawnLeaf, 1500);
 }
+
+
+// =========================================================
+// ระบบส่งฟอร์มรับสมัครและอัปโหลดสลิปเข้า Google Drive / Sheets
+// =========================================================
+async function handleRegistrationSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById("submit-reg-btn");
+  const slipInput = document.getElementById("slip-file-input");
+
+  if (!GAS_WEB_APP_URL) {
+    alert("⚠️ ยังไม่ได้ตั้งค่าลิงก์ GAS_WEB_APP_URL ในไฟล์ app.js");
+    return;
+  }
+
+  // เปลี่ยนสถานะปุ่มป้องกันการกดซ้ำระหว่างอัปโหลด
+  const originalBtnText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ กำลังอัปโหลดสลิปและบันทึกข้อมูล...";
+
+  try {
+    // 1. แปลงไฟล์รูปสลิปเป็น Base64
+    let slipBase64 = "";
+    let slipType = "";
+    if (slipInput && slipInput.files && slipInput.files[0]) {
+      const file = slipInput.files[0];
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("ขนาดไฟล์สลิปใหญ่เกิน 5MB กรุณาย่อขนาดภาพก่อนอัปโหลด");
+      }
+      slipType = file.type;
+      slipBase64 = await fileToBase64(file);
+    }
+
+    // 2. รวบรวมข้อมูลผู้เข้าแข่งขันและข้อมูลใบเสร็จ
+    const fd = new FormData(form);
+    const catSelect = document.getElementById("reg-category-select");
+    const categoryName = catSelect.options[catSelect.selectedIndex]?.text || fd.get("category");
+
+    const m1 = `${fd.get("member1Name")} (อายุ ${fd.get("member1Age") || "-"} ปี, เสื้อ ${fd.get("member1ShirtSize")}, โทร ${fd.get("member1Phone") || "-"})`;
+    const m2Name = fd.get("member2Name")?.trim();
+    const m2 = m2Name ? `${m2Name} (อายุ ${fd.get("member2Age") || "-"} ปี, เสื้อ ${fd.get("member2ShirtSize")}, โทร ${fd.get("member2Phone") || "-"})` : "";
+
+    const needReceipt = document.getElementById("need-receipt-checkbox")?.checked ? "ต้องการ" : "ไม่ต้องการ";
+    const receiptDelivery = form.querySelector('input[name="receiptDelivery"]:checked')?.value || "";
+    const taxInfo = needReceipt === "ต้องการ"
+      ? `ชื่อ: ${fd.get("taxName")} | ที่อยู่: ${fd.get("taxAddress")} | เลขผู้เสียภาษี: ${fd.get("taxId") || "-"} | โทร: ${fd.get("taxPhone") || "-"} | อีเมล: ${fd.get("taxEmail") || "-"} | รับแบบ: ${receiptDelivery}`
+      : "-";
+
+    const payload = {
+      action: "register",
+      category: categoryName,
+      division: fd.get("division"),
+      teamName: fd.get("teamName"),
+      coachName: fd.get("coachName"),
+      institution: fd.get("institution"),
+      coachPhone: fd.get("coachPhone"),
+      coachEmail: fd.get("coachEmail"),
+      coachShirt: fd.get("coachShirtSize"),
+      member1: m1,
+      member2: m2,
+      slipBase64: slipBase64,
+      slipType: slipType,
+      needReceipt: needReceipt,
+      taxInfo: taxInfo,
+      note: fd.get("note") || "-"
+    };
+
+    // 3. ส่งข้อมูลไปยัง Google Apps Script
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+
+    if (result.status === "success") {
+      form.reset();
+      updateFeeDisplay();
+      toggleReceiptFields();
+      openThankYouModal(); // เปิดหน้าต่างขอบคุณและ QR Code กลุ่ม LINE OpenChat
+    } else {
+      throw new Error(result.message || "เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+    }
+  } catch (err) {
+    alert("❌ ไม่สามารถลงทะเบียนได้: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalBtnText;
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = error => reject(error);
+  });
+}
+
+
+// =========================================================
+// ระบบอัปโหลดและซิงก์ QR Code รับชำระเงินจากหน้าหลังบ้าน
+// =========================================================
+let uploadedQrBase64 = "";
+
+function previewAdminQr(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      // ย่อขนาดภาพผ่าน Canvas เพื่อให้ส่งเข้า Google Sheets ได้ลื่นไหลไม่ติดลิมิตตัวอักษร
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        const maxSize = 320;
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+        else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        uploadedQrBase64 = canvas.toDataURL("image/jpeg", 0.85);
+        updatePaymentQrDisplay(uploadedQrBase64);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function updatePaymentQrDisplay(imgSrc) {
+  const qrImg = document.getElementById("payment-qr-img");
+  if (qrImg && imgSrc) {
+    qrImg.src = imgSrc;
+    qrImg.style.display = "inline-block";
+    if (qrImg.nextElementSibling) qrImg.nextElementSibling.style.display = "none";
+  }
+}
+
+// เสริมการทำงานให้ saveAdminSettings และ applySettingsToUI รองรับ QR Code และเลขบัญชี
+const _origSaveAdminSettings = saveAdminSettings;
+saveAdminSettings = async function () {
+  const bankInfo = document.getElementById("admin-bank-info-input")?.value.trim() || "";
+  if (bankInfo && document.getElementById("bank-info-text")) {
+    document.getElementById("bank-info-text").innerHTML = bankInfo.replace(/\|/g, "<br>");
+  }
+
+  const currentQr = uploadedQrBase64 || localStorage.getItem("pyrc_saved_qr") || "";
+  if (currentQr) localStorage.setItem("pyrc_saved_qr", currentQr);
+
+  // เรียกบันทึกค่าหลักและพ่วงข้อมูล QR + เลขบัญชีขึ้น Google Sheets
+  const settingsObj = {
+    status: document.getElementById("admin-reg-status")?.value || "OPEN",
+    target: document.getElementById("admin-countdown-target")?.value || "",
+    regDate: document.getElementById("admin-reg-date-input")?.value.trim() || "",
+    announce: document.getElementById("admin-announcement-input")?.value.trim() || "",
+    homeTitle: document.getElementById("admin-home-title-input")?.value.trim() || "",
+    homeDesc: document.getElementById("admin-home-desc-input")?.value.trim() || "",
+    bankInfo: bankInfo,
+    qrPaymentImg: currentQr
+  };
+
+  applySettingsToUI(settingsObj);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(settingsObj));
+
+  if (GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveSettings", settings: settingsObj })
+      });
+      alert("✅ บันทึกการตั้งค่าและอัปเดต QR Code รับเงินเรียบร้อยแล้ว!");
+    } catch (err) {
+      alert("⚠️ บันทึกในเครื่องแล้ว แต่ส่งขึ้น Google Sheets ไม่สำเร็จ: " + err.message);
+    }
+  } else {
+    alert("✅ บันทึกการตั้งค่าเรียบร้อยแล้ว!");
+  }
+};
+
+const _origApplySettingsToUI = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _origApplySettingsToUI(data);
+  if (!data) return;
+  if (data.bankInfo) {
+    if (document.getElementById("admin-bank-info-input")) document.getElementById("admin-bank-info-input").value = data.bankInfo;
+    if (document.getElementById("bank-info-text")) document.getElementById("bank-info-text").innerHTML = data.bankInfo.replace(/\|/g, "<br>");
+  }
+  if (data.qrPaymentImg) {
+    updatePaymentQrDisplay(data.qrPaymentImg);
+  }
+};

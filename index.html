@@ -310,7 +310,382 @@
       </div>
     </section>
 
+        <!-- ==========================================
+         3. หน้ากติกาการแข่งขัน (CATEGORIES / RULES)
+    =========================================== -->
+    <section id="categories" class="page-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <h2 class="orbitron-title">COMPETITION RULES</h2>
+          <p class="section-subtitle orbitron-text">FOR EACH CATEGORY</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ==========================================
+         4. หน้ากำหนดการ (SCHEDULE)
+    =========================================== -->
+    <section id="schedule" class="page-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <h2 class="orbitron-title">EVENT SCHEDULE</h2>
+          <p class="section-subtitle">กำหนดการแข่งขัน 27–28 มีนาคม 2570 ณ อาคารสายธารธรรม มหาวิทยาลัยพายัพ</p>
+        </div>
+        <div class="schedule-tabs">
+          <button class="tab-btn active" onclick="switchScheduleDay('day1', this)">DAY 1 (27 มีนาคม 2570)</button>
+          <button class="tab-btn" onclick="switchScheduleDay('day2', this)">DAY 2 (28 มีนาคม 2570)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         5. หน้ารางวัล (AWARDS)
+    =========================================== -->
+    <section id="award" class="page-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <h2 class="orbitron-title">AWARDS & HONORS</h2>
+          <p class="section-subtitle">รางวัลการแข่งขันและสิทธิ์การแข่งขันต่อในระดับนานาชาติ</p>
+        </div>
+        <div class="glass-card trophy-showcase">
+          <div class="trophy-icon-box">🏆</div>
+          <div>
+            <h3>ถ้วยรางวัลในการแข่งขัน</h3>
+            <ul class="award-list">
+              <li>🥇 <strong>รางวัลชนะเลิศลำดับที่ 1</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
+              <li>🥈 <strong>รางวัลรองชนะเลิศลำดับที่ 1</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
+              <li>🥉 <strong>รางวัลรองชนะเลิศลำดับที่ 2</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
+            </ul>
+          </div>
+        </div>
+        <div class="medals-grid">
+          <div class="glass-card medal-card">
+            <div class="medal-circle gold">🥇</div>
+            <h4>ชนะเลิศอันดับที่ 1</h4>
+            <p>เหรียญทอง PYRC 2027</p>
+          </div>
+          <div class="glass-card medal-card">
+            <div class="medal-circle silver">🥈</div>
+            <h4>รองชนะเลิศอันดับที่ 1</h4>
+            <p>เหรียญเงิน PYRC 2027</p>
+          </div>
+          <div class="glass-card medal-card">
+            <div class="medal-circle bronze">🥉</div>
+            <h4>รองชนะเลิศอันดับที่ 2</h4>
+            <p>เหรียญทองแดง PYRC 2027</p>
+          </div>
+        </div>
+        <div class="glass-card intl-banner">
+          <div class="globe-icon">🌐</div>
+          <h3>รางวัลชนะเลิศอันดับที่ 1 ได้รับสิทธิ์ในการแข่งขันต่อในระดับนานาชาติ</h3>
+          <p>ทุกทีมที่เข้าร่วมการแข่งขันจะได้รับเกียรติบัตรรับรองการเข้าร่วมแข่งขัน (E-Certificate)</p>
+        </div>
+      </div>
+    </section>
+
+        <!-- ==========================================
+         6. หน้าสายการแข่งขัน (RESULTS / BRACKETS)
+    =========================================== -->
+    <section id="results" class="page-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <h2 class="orbitron-title">COMPETITION BRACKETS & RESULTS</h2>
+          <p class="section-subtitle">เลือกรายการแข่งขันและรุ่นเพื่อตรวจสอบสายการแข่งขันสด</p>
+        </div>
+        <div class="glass-card filter-bar">
+          <div class="form-group">
+            <label>เลือกรายการแข่งขัน</label>
+            <select id="bracket-category-select" onchange="updateBracketDivisions()">
+              <option value="">-- กรุณาเลือกรายการแข่งขัน --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>เลือกประเภท / รุ่น</label>
+            <select id="bracket-division-select" onchange="loadBracketEmbed()">
+              <option value="">-- กรุณาเลือกรุ่น --</option>
+            </select>
+          </div>
+        </div>
+        <div class="glass-card bracket-display-box">
+          <p class="placeholder-text">กรุณาเลือกรายการแข่งขันและรุ่นด้านบนเพื่อแสดงสายการแข่งขัน</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         7. หน้ารายชื่อผู้เข้าร่วม (APPLICANTS)
+    =========================================== -->
+    <section id="applicants" class="page-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <h2 class="orbitron-title">REGISTERED APPLICANTS</h2>
+          <p class="section-subtitle">ตรวจสอบรายชื่อทีมที่ได้รับการยืนยันการสมัครแล้ว</p>
+        </div>
+        <div class="glass-card filter-bar">
+          <div class="form-group">
+            <label>กรองตามรายการแข่งขัน</label>
+            <select id="applicant-category-filter" onchange="filterApplicants()">
+              <option value="ALL">ทุกรายการแข่งขัน</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ค้นหาชื่อทีม / โรงเรียน / โค้ช</label>
+            <input type="text" id="applicant-search-input" placeholder="พิมพ์คำค้นหา..." oninput="filterApplicants()">
+          </div>
+        </div>
+        <div class="glass-card table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th>รายการ / รุ่น</th>
+                <th>ชื่อทีม</th>
+                <th>ชื่อผู้เข้าร่วม</th>
+                <th>โค้ช / ผู้ควบคุมทีม</th>
+                <th>สถาบัน / สังกัด</th>
+              </tr>
+            </thead>
+            <tbody id="applicants-table-body">
+              <tr>
+                <td colspan="6" class="text-center">กำลังโหลดข้อมูลรายชื่อผู้เข้าร่วม...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         8. หน้ารับสมัคร (REGISTER — ส่วนที่ 1: ข้อมูลครูและผู้เข้าแข่งขัน)
+    =========================================== -->
+    <section id="register" class="page-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <h2 class="orbitron-title">REGISTER</h2>
+          <p class="section-subtitle">กรอกข้อมูลทีมและแนบหลักฐานการชำระเงินเพื่อลงทะเบียนแข่งขัน</p>
+        </div>
+
+        <div id="registration-closed-box" class="closed-alert-box hidden">
+          <h3>⛔ ขณะนี้ระบบปิดรับสมัครชั่วคราว</h3>
+          <p>หากมีข้อสงสัยกรุณาติดต่อผู้จัดงานผ่านกลุ่ม LINE OpenChat</p>
+        </div>
+
+        <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="register-form-grid">
+          <!-- คอลัมน์ซ้าย: STEP 1 และ STEP 2 -->
+          <div class="form-col">
+            <div class="glass-card step-card">
+              <span class="step-badge">STEP 1</span>
+              <h3>ข้อมูล ครู / อาจารย์ / ผู้ควบคุมทีม</h3>
+              <div class="form-group">
+                <label>ชื่อ - นามสกุล ผู้ควบคุมทีม *</label>
+                <input type="text" name="coachName" required placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล">
+              </div>
+              <div class="form-group">
+                <label>โรงเรียน / สถาบัน / สังกัด *</label>
+                <input type="text" name="institution" required placeholder="ระบุชื่อโรงเรียนหรือสังกัด">
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>เบอร์โทร *</label>
+                  <input type="tel" name="coachPhone" required placeholder="08X-XXX-XXXX">
+                </div>
+                <div class="form-group">
+                  <label>อีเมล *</label>
+                  <input type="email" name="coachEmail" required placeholder="example@email.com">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>SIZE เสื้อ (ผู้ควบคุมทีม)</label>
+                <select name="coachShirtSize">
+                  <option value="S">S (รอบอก 36")</option>
+                  <option value="M">M (รอบอก 38")</option>
+                  <option value="L" selected>L (รอบอก 40")</option>
+                  <option value="XL">XL (รอบอก 42")</option>
+                  <option value="2XL">2XL (รอบอก 44")</option>
+                  <option value="3XL">3XL (รอบอก 46")</option>
+                </select>
+              </div>
+            </div>
+
+                        <div class="glass-card step-card">
+              <span class="step-badge">STEP 2</span>
+              <h3>ข้อมูลทีมและผู้เข้าแข่งขัน</h3>
+              <div class="form-group">
+                <label>ชื่อทีม (Team Name) *</label>
+                <input type="text" name="teamName" required placeholder="ตั้งชื่อทีมของคุณ">
+              </div>
+
+              <div class="sub-divider">ผู้เข้าแข่งขันคนที่ 1 *</div>
+              <div class="form-group">
+                <label>ชื่อ - นามสกุล ผู้เข้าแข่งขันคนที่ 1 *</label>
+                <input type="text" name="member1Name" required placeholder="ระบุคำนำหน้า ชื่อ-นามสกุล">
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>วัน / เดือน / ปี เกิด *</label>
+                  <input type="date" name="member1Dob" required onchange="calculateAge(this, 'member1Age')">
+                </div>
+                <div class="form-group">
+                  <label>อายุ (ปี)</label>
+                  <input type="number" id="member1Age" name="member1Age" readonly placeholder="คำนวณอัตโนมัติ">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>เบอร์โทร</label>
+                  <input type="tel" name="member1Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
+                </div>
+                <div class="form-group">
+                  <label>SIZE เสื้อ</label>
+                  <select name="member1ShirtSize">
+                    <option value="SS">SS (รอบอก 34")</option>
+                    <option value="S">S (รอบอก 36")</option>
+                    <option value="M" selected>M (รอบอก 38")</option>
+                    <option value="L">L (รอบอก 40")</option>
+                    <option value="XL">XL (รอบอก 42")</option>
+                    <option value="2XL">2XL (รอบอก 44")</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="sub-divider">ผู้เข้าแข่งขันคนที่ 2 (ถ้ามี)</div>
+              <div class="form-group">
+                <label>ชื่อ - นามสกุล ผู้เข้าแข่งขันคนที่ 2</label>
+                <input type="text" name="member2Name" placeholder="เว้นว่างได้หากลงแข่งประเภทเดี่ยว">
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>วัน / เดือน / ปี เกิด</label>
+                  <input type="date" name="member2Dob" onchange="calculateAge(this, 'member2Age')">
+                </div>
+                <div class="form-group">
+                  <label>อายุ (ปี)</label>
+                  <input type="number" id="member2Age" name="member2Age" readonly placeholder="คำนวณอัตโนมัติ">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>เบอร์โทร</label>
+                  <input type="tel" name="member2Phone" placeholder="เบอร์โทรผู้เข้าแข่งขัน">
+                </div>
+                <div class="form-group">
+                  <label>SIZE เสื้อ</label>
+                  <select name="member2ShirtSize">
+                    <option value="-">- ไม่ระบุ -</option>
+                    <option value="SS">SS (รอบอก 34")</option>
+                    <option value="S">S (รอบอก 36")</option>
+                    <option value="M">M (รอบอก 38")</option>
+                    <option value="L">L (รอบอก 40")</option>
+                    <option value="XL">XL (รอบอก 42")</option>
+                    <option value="2XL">2XL (รอบอก 44")</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- คอลัมน์ขวา: QR ชำระเงิน, STEP 3, และใบกำกับภาษี -->
+          <div class="form-col">
+            <div class="glass-card qr-payment-card">
+              <h4 class="orbitron-text">QR CODE ชำระค่าสมัคร</h4>
+              <div class="qr-image-box">
+                <img id="payment-qr-img" src="assets/qr-payment.png" alt="QR Code รับโอนเงิน" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="qr-fallback" style="display:none;">[ ภาพ QR Code บัญชีรับเงิน ]</div>
+              </div>
+              <p id="bank-info-text" class="bank-info">กสิกรไทย 111-1-11111-1<br>นาย โรบอท โนหนึ่ง</p>
+              <div class="fee-summary-box">
+                <span>ยอดค่าสมัครที่ต้องโอน: </span>
+                <strong id="total-fee-display">0 บาท</strong>
+              </div>
+            </div>
+
+            <div class="glass-card step-card">
+              <span class="step-badge">STEP 3</span>
+              <h3>ข้อมูลรายการที่ลงทะเบียนแข่งขัน</h3>
+              <div class="form-group">
+                <label>รายการแข่งขัน *</label>
+                <select id="reg-category-select" name="category" required onchange="updateRegDivisions()">
+                  <option value="">- ยังไม่ระบุ -</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ประเภท / รุ่น *</label>
+                <select id="reg-division-select" name="division" required onchange="updateFeeDisplay()">
+                  <option value="">- ยังไม่ระบุ -</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>หลักฐานการสมัคร (อัปโหลดสลิปโอนเงิน) *</label>
+                <input type="file" id="slip-file-input" accept="image/*" required>
+              </div>
+              <div class="form-group">
+                <label>หมายเหตุ</label>
+                <textarea name="note" rows="2" placeholder="ระบุข้อมูลเพิ่มเติม (ถ้ามี)"></textarea>
+              </div>
+            </div>
+
+            <div class="glass-card step-card">
+              <label class="checkbox-label">
+                <input type="checkbox" id="need-receipt-checkbox" onchange="toggleReceiptFields()">
+                <span>ต้องการใบเสร็จรับเงิน / ใบกำกับภาษี (สำหรับเบิกเงินโรงเรียน)</span>
+              </label>
+
+              <div id="receipt-fields-container" class="hidden" style="margin-top: 15px;">
+                <div class="form-group">
+                  <label>ชื่อผู้เสียภาษี / ชื่อโรงเรียน *</label>
+                  <input type="text" name="taxName" placeholder="ระบุชื่อหน่วยงานหรือชื่อผู้เสียภาษี">
+                </div>
+                <div class="form-group">
+                  <label>ที่อยู่ *</label>
+                  <textarea name="taxAddress" rows="2" placeholder="ระบุที่อยู่สำหรับออกใบเสร็จ"></textarea>
+                </div>
+                <div class="form-group">
+                  <label>เลขประจำตัวผู้เสียภาษีอากร</label>
+                  <input type="text" name="taxId" placeholder="เลข 13 หลัก (ถ้ามี)">
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>เบอร์โทร</label>
+                    <input type="tel" name="taxPhone" placeholder="เบอร์ติดต่อ">
+                  </div>
+                  <div class="form-group">
+                    <label>อีเมล</label>
+                    <input type="email" name="taxEmail" placeholder="อีเมลสำหรับรับไฟล์">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>รูปแบบการรับเอกสาร</label>
+                  <div class="radio-group">
+                    <label><input type="radio" name="receiptDelivery" value="ตัวจริง (นัดรับหน้างาน)" checked> ตัวจริง (นัดรับหน้างาน)</label>
+                    <label><input type="radio" name="receiptDelivery" value="PDF (ส่งผ่านอีเมล)"> PDF (ส่งผ่านอีเมล)</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ปุ่มกดส่งฟอร์มรับสมัคร -->
+          <div class="submit-bar">
+            <button type="submit" id="submit-reg-btn" class="btn-glow-primary btn-submit-lg">ลงทะเบียน</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ส่วนท้ายเว็บ (FOOTER) -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <h4 class="orbitron-text">PYRC 2027</h4>
+        <p>Payap Robot Contest — North Thailand Championship 2027<br>27–28 มีนาคม 2570 ณ อาคารสายธารธรรม มหาวิทยาลัยพายัพ</p>
+      </div>
+      <div class="footer-line-box">
+        <p>ติดต่อสอบถาม / เข้ากลุ่ม LINE OpenChat สำหรับผู้เข้าแข่งขัน</p>
+        <button class="btn-outline-sm" onclick="openThankYouModal()">💬 เปิด QR Code กลุ่ม LINE OpenChat</button>
+      </div>
+    </div>
+  </footer>
 
 
       <!-- =========================================================
@@ -392,6 +767,18 @@
       </div>
 
       <div id="admin-tab-control" class="admin-panel active">
+
+                <div class="form-row-2">
+          <div class="form-group">
+            <label>💳 อัปโหลดรูป QR Code รับเงิน (ไม่เกิน 500KB)</label>
+            <input type="file" id="admin-qr-payment-file" accept="image/*" onchange="previewAdminQr(this)">
+          </div>
+          <div class="form-group">
+            <label>🏦 ชื่อธนาคาร / เลขบัญชี / ชื่อบัญชีรับเงิน</label>
+            <input type="text" id="admin-bank-info-input" value="กสิกรไทย 111-1-11111-1 | นาย โรบอท โนหนึ่ง">
+          </div>
+        </div>
+
         <div class="form-row-2">
           <div class="form-group">
             <label>สถานะการรับสมัคร</label>

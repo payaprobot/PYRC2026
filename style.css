@@ -1779,3 +1779,104 @@ input, textarea, select {
     margin: 12px auto;
   }
 }
+
+/* =========================================================
+   แก้ไขเลย์เอาต์ส่วนหัว (โลโก้ | เส้นคั่น | ข้อความ | นับถอยหลัง อยู่ในแถวเดียว)
+========================================================= */
+.hero-section.container {
+  max-width: 1380px !important;
+  padding: 20px 30px !important;
+}
+
+.hero-grid {
+  display: grid !important;
+  grid-template-columns: 1.5fr 1fr !important;
+  gap: 30px !important;
+  align-items: center !important;
+}
+
+.hero-emblem-box {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 22px !important;
+  text-align: left !important;
+}
+
+.hero-logo-img {
+  width: 245px !important;
+  max-height: 245px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+.hero-divider {
+  width: 3px !important;
+  height: 195px !important;
+  background: linear-gradient(180deg, transparent 0%, #39C6F4 20%, #39C6F4 80%, transparent 100%) !important;
+  box-shadow: 0 0 12px rgba(57, 198, 244, 0.75) !important;
+  flex-shrink: 0 !important;
+}
+
+.hero-title-group {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.hero-main-title {
+  font-size: 2.35rem !important;
+  font-weight: 800 !important;
+  line-height: 1.06 !important;
+  color: #EDF3F7 !important;
+  margin-bottom: 8px !important;
+}
+
+.hero-sub-title {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: #39C6F4 !important;
+  letter-spacing: 1.8px !important;
+}
+
+.hero-accent-line {
+  width: 45px !important;
+  height: 3px !important;
+  background: #39C6F4 !important;
+  margin: 10px 0 !important;
+}
+
+.hero-location-tag {
+  font-size: 0.8rem !important;
+  color: #B8C5CF !important;
+  letter-spacing: 1.2px !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 1050px) {
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .hero-emblem-box {
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-emblem-box {
+    flex-direction: column !important;
+    text-align: center !important;
+  }
+  .hero-title-group {
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .hero-divider {
+    width: 120px !important;
+    height: 3px !important;
+  }
+}
