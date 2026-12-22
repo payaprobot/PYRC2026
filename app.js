@@ -2011,3 +2011,88 @@ document.addEventListener("DOMContentLoaded", () => {
   updateRegDivisions();
 });
 
+// =========================================================
+// แก้ปัญหารูปภาพจาก Google Drive โดนบล็อก -> เก็บรูปขนาดพอดีใน Settings โดยตรง (ขึ้น 100%)
+// =========================================================
+
+// 1. ย่อขนาดโลโก้ให้คมชัดและไฟล์เล็กพอสำหรับเก็บใน Google Sheets (ไม่เกิน 40KB ต่อรูป)
+function createEmbeddableLogo(file, maxWidth = 360) {
+  return new Promise((resolve, reject) => {
+    const isPng = file.type === "image/png" || file.type === "image/webp";
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("อ่านไฟล์ภาพไม่สำเร็จ"));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxWidth) {
+          h = Math.round(h * (maxWidth / w));
+          w = maxWidth;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // รักษาพื้นหลังโปร่งใสสำหรับ PNG หรือบีบอัด JPEG สำหรับภาพทึบ
+        let dataUrl = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.85);
+        // หากไฟล์ PNG ยังใหญ่เกิน 45,000 ตัวอักษร ให้ลดขนาดลงอีกนิดเพื่อให้ไม่เกินลิมิตช่องชีต (50,000 ตัวอักษร)
+        if (dataUrl.length > 45000) {
+          const scale = 0.7;
+          canvas.width = Math.round(w * scale);
+          canvas.height = Math.round(h * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = isPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.8);
+        }
+        resolve(dataUrl);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// 2. เขียนทับฟังก์ชันเพิ่มสปอนเซอร์ ให้ฝังภาพลงระบบโดยตรง (ไม่ผ่านลิงก์ Drive ที่โดนบล็อก)
+addSponsorDirect = async function (input, tier) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const name = file.name.replace(/\.[^/.]+$/, "");
+
+  try {
+    const embeddedUrl = await createEmbeddableLogo(file, 320);
+    if (!SPONSORS_DATA[tier]) SPONSORS_DATA[tier] = [];
+    SPONSORS_DATA[tier].push({ name, url: embeddedUrl });
+
+    renderAllSponsors();
+    await saveAllLiveChanges(true);
+    alert("✅ เพิ่มโลโก้สปอนเซอร์เรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เพิ่มสปอนเซอร์ไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+};
+
+// 3. เขียนทับฟังก์ชันเปลี่ยนโลโก้สถานที่ / โลโก้งาน / QR รับเงิน ให้แสดงผล 100% เช่นกัน
+uploadAndReplaceImage = async function (input, imgSelector, folderName, fileName) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+
+  try {
+    const embeddedUrl = await createEmbeddableLogo(file, 420);
+    const imgEl = document.querySelector(imgSelector);
+    if (imgEl) {
+      imgEl.src = embeddedUrl;
+      imgEl.style.display = "inline-block";
+      imgEl.removeAttribute("onerror");
+      const fallback = imgEl.parentElement.querySelector(".payap-fallback, .qr-fallback, .pyrc-badge-fallback, .logo-fallback");
+      if (fallback) fallback.style.display = "none";
+    }
+    await saveAllLiveChanges(true);
+    alert("✅ เปลี่ยนรูปภาพและบันทึกเรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เปลี่ยนรูปภาพไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+};
