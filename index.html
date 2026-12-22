@@ -866,6 +866,28 @@
     </div>
   </div>
 
+  <!-- แถบเครื่องมือแอดมินลอยด้านล่าง (โชว์เฉพาะตอนล็อกอินโหมดแอดมิน) -->
+  <div id="admin-floating-bar" class="admin-floating-bar hidden">
+    <div class="admin-bar-left">
+      <span class="admin-badge">🛠️ โหมดแก้ไขสด (ADMIN)</span>
+      <select id="admin-font-select" onchange="changeSiteFont(this.value)" title="เปลี่ยนฟอนต์ทั้งเว็บ">
+        <option value="'Kanit', sans-serif">ฟอนต์: Kanit (ทันสมัย)</option>
+        <option value="'Chakra Petch', sans-serif">ฟอนต์: Chakra Petch (ไซไฟ/หุ่นยนต์)</option>
+        <option value="'Prompt', sans-serif">ฟอนต์: Prompt (อ่านง่าย)</option>
+        <option value="'Sarabun', sans-serif">ฟอนต์: Sarabun (ทางการ)</option>
+      </select>
+      <label class="scale-control" title="ปรับขนาดตัวอักษรทั้งเว็บ">
+        ขนาดเว็บ: <input type="range" id="admin-scale-range" min="85" max="120" value="100" oninput="changeSiteScale(this.value)">
+        <span id="admin-scale-val">100%</span>
+      </label>
+    </div>
+    <div class="admin-bar-right">
+      <button class="btn-bar-action" onclick="openModal('admin-dashboard-modal')">⚙️ ตั้งค่าหลัก</button>
+      <button class="btn-bar-save" onclick="saveAllLiveChanges()">💾 บันทึกทั้งหมด</button>
+      <button class="btn-bar-exit" onclick="handleAdminLogout()">🚪 ออกจากโหมดแอดมิน</button>
+    </div>
+  </div>
+
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
   <script src="app.js"></script>
 </body>

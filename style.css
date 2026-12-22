@@ -301,9 +301,9 @@ body {
 .brand-logo:hover {
   transform: scale(1.03);
 }
-
+/* ขนาดโลโก้หลัก Artron Academy */
 .brand-logo img {
-  height: 44px;
+  height: 46px;
   object-fit: contain;
 }
 
@@ -791,7 +791,7 @@ body {
 .about-venue-logo {
   text-align: center;
 }
-
+/* ขนาดของโลโก้มหาวิทยาลัย */
 .about-venue-logo img {
   max-width: 260px;
   filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.3));
@@ -861,7 +861,7 @@ body {
   object-fit: contain;
 }
 
-/* ขนาดวงกลมตามระดับการสนับสนุน */
+/* ขนาดโลโก้ วงกลมตามระดับการสนับสนุน */
 .tier-xl .sponsor-circle { width: 150px; height: 150px; font-size: 0.9rem; border: 3px solid var(--gold); }
 .tier-lg .sponsor-circle { width: 120px; height: 120px; font-size: 0.8rem; border: 2px solid var(--cyan-glow); }
 .tier-md .sponsor-circle { width: 95px; height: 95px; font-size: 0.7rem; }
@@ -1804,7 +1804,7 @@ input, textarea, select {
   gap: 22px !important;
   text-align: left !important;
 }
-
+/* ขนาดของโลโก้งาน PYRC */
 .hero-logo-img {
   width: 245px !important;
   max-height: 245px !important;
@@ -1879,4 +1879,149 @@ input, textarea, select {
     width: 120px !important;
     height: 3px !important;
   }
+}
+
+
+/* =========================================================
+   โหมดแก้ไขสดของแอดมิน (ADMIN LIVE EDIT MODE & TOOLBAR)
+========================================================= */
+:root {
+  --site-font: 'Kanit', sans-serif;
+}
+
+body, input, select, textarea, button {
+  font-family: var(--site-font) !important;
+}
+
+.orbitron-title, .orbitron-text {
+  font-family: 'Orbitron', var(--site-font) !important;
+}
+
+/* แถบเครื่องมือลอยด้านล่าง */
+.admin-floating-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgba(2, 24, 46, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 2px solid #39C6F4;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  z-index: 3000;
+  box-shadow: 0 -5px 25px rgba(0, 229, 255, 0.35);
+}
+
+.admin-bar-left, .admin-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-badge {
+  background: #39C6F4;
+  color: #02182e;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.admin-bar-left select {
+  width: auto !important;
+  padding: 5px 10px !important;
+  font-size: 0.85rem !important;
+}
+
+.scale-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #EDF3F7;
+}
+
+.btn-bar-action, .btn-bar-save, .btn-bar-exit {
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-bar-action { background: #006DAA; color: #fff; }
+.btn-bar-save { background: #16a34a; color: #fff; }
+.btn-bar-exit { background: #dc2626; color: #fff; }
+
+/* กรอบเส้นประเฉพาะตอนเปิดโหมดแอดมิน (พอออกโหมดแอดมินจะหายไปทั้งหมด) */
+body.is-admin-mode [data-editable] {
+  outline: 1.5px dashed rgba(57, 198, 244, 0.75);
+  outline-offset: 4px;
+  border-radius: 6px;
+  cursor: text;
+  transition: background 0.2s;
+}
+
+body.is-admin-mode [data-editable]:hover {
+  background: rgba(57, 198, 244, 0.12);
+}
+
+/* ปุ่มควบคุมของแอดมิน (ซ่อนอัตโนมัติเมื่อไม่ได้อยู่ในโหมดแอดมิน) */
+.admin-only-ctrl {
+  display: none !important;
+}
+
+body.is-admin-mode .admin-only-ctrl {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ปุ่มอัปโหลดเปลี่ยนรูปภาพบนหน้าเว็บ */
+.btn-change-img-overlay {
+  background: rgba(0, 68, 125, 0.9);
+  color: #39C6F4;
+  border: 1px solid #39C6F4;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+/* ปุ่มลบสปอนเซอร์และกล่องว่าง */
+.sponsor-item-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.btn-del-sponsor {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  border: 2px solid #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  justify-content: center;
+  z-index: 10;
+}
+
+.sponsor-empty-text {
+  color: #738899;
+  font-size: 0.95rem;
+  font-style: italic;
+  padding: 12px;
 }

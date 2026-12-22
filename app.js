@@ -665,3 +665,372 @@ applySettingsToUI = function (data) {
     updatePaymentQrDisplay(data.qrPaymentImg);
   }
 };
+
+// =========================================================
+// ระบบโหมดแก้ไขสด (ADMIN LIVE EDIT MODE) + จัดการสปอนเซอร์ + ฟอนต์/ขนาด
+// =========================================================
+
+let SPONSORS_DATA = {
+  "premium-gold": [],
+  "premium": [],
+  "gold": [],
+  "silver": []
+};
+
+// 1. เปิดใช้งานโหมดแก้ไขสดเมื่อแอดมินล็อกอิน
+function enableAdminLiveMode() {
+  document.body.classList.add("is-admin-mode");
+  const bar = document.getElementById("admin-floating-bar");
+  if (bar) bar.classList.remove("hidden");
+
+  // กำหนดจุดข้อความที่แอดมินคลิกพิมพ์แก้สดบนหน้าเว็บได้ทันที
+  const editableSelectors = [
+    "#home-about-title", "#home-about-desc",
+    ".hero-main-title", ".hero-sub-title", ".hero-location-tag",
+    ".about-info-card h3", ".highlight-date", ".highlight-venue", ".about-desc",
+    "#bank-info-text", ".trophy-showcase h3", ".intl-banner h3", ".intl-banner p"
+  ];
+
+  editableSelectors.forEach((sel, i) => {
+    document.querySelectorAll(sel).forEach((el, j) => {
+      el.setAttribute("contenteditable", "true");
+      el.setAttribute("data-editable", `edit_${i}_${j}`);
+    });
+  });
+
+  injectAdminInlineButtons();
+  renderAllSponsors();
+}
+
+// 2. ปิดโหมดแก้ไขสด (ซ่อนปุ่มลบ/แก้ไขทั้งหมด กลับเป็นหน้าเว็บปกติ)
+function disableAdminLiveMode() {
+  document.body.classList.remove("is-admin-mode");
+  const bar = document.getElementById("admin-floating-bar");
+  if (bar) bar.classList.add("hidden");
+
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    el.removeAttribute("contenteditable");
+  });
+
+  renderAllSponsors();
+}
+
+// 3. แทรกปุ่มอัปโหลดเปลี่ยนรูปภาพและปุ่มเพิ่มสปอนเซอร์ตามจุดต่างๆ (โชว์เฉพาะตอนอยู่ในโหมดแอดมิน)
+function injectAdminInlineButtons() {
+  if (document.getElementById("admin-injected-flag")) return;
+  const flag = document.createElement("span");
+  flag.id = "admin-injected-flag";
+  flag.style.display = "none";
+  document.body.appendChild(flag);
+
+  // ปุ่มเปลี่ยนโลโก้ PYRC 2027 หน้าแรก
+  const heroBox = document.querySelector(".hero-emblem-box");
+  if (heroBox) {
+    heroBox.insertAdjacentHTML("beforeend", `
+      <label class="admin-only-ctrl btn-change-img-overlay" style="position:absolute; bottom:-10px; left:65px;">
+        📷 เปลี่ยนโลโก้งาน <input type="file" accept="image/*" hidden onchange="uploadAndReplaceImage(this, '.hero-logo-img', 'Logos', 'logo_pyrc')">
+      </label>
+    `);
+  }
+
+  // ปุ่มเปลี่ยนโลโก้มหาวิทยาลัยพายัพ หน้า About
+  const payapBox = document.querySelector(".about-venue-logo");
+  if (payapBox) {
+    payapBox.insertAdjacentHTML("beforeend", `
+      <br><label class="admin-only-ctrl btn-change-img-overlay">
+        📷 เปลี่ยนโลโก้สถานที่ <input type="file" accept="image/*" hidden onchange="uploadAndReplaceImage(this, '.about-venue-logo img', 'Logos', 'logo_payap')">
+      </label>
+    `);
+  }
+
+  // ปุ่มเปลี่ยน QR Code รับเงิน หน้า Register
+  const qrBox = document.querySelector(".qr-payment-card");
+  if (qrBox) {
+    qrBox.insertAdjacentHTML("beforeend", `
+      <br><label class="admin-only-ctrl btn-change-img-overlay">
+        💳 เปลี่ยน QR รับเงิน <input type="file" accept="image/*" hidden onchange="uploadAndReplaceImage(this, '#payment-qr-img', 'QRCodes', 'qr_payment')">
+      </label>
+    `);
+  }
+
+  // กล่องเพิ่มสปอนเซอร์ในหน้า About
+  const sponsorWrap = document.querySelector(".sponsors-wrapper");
+  if (sponsorWrap) {
+    sponsorWrap.insertAdjacentHTML("afterbegin", `
+      <div class="admin-only-ctrl glass-card" style="margin-bottom:25px; justify-content:center; flex-wrap:wrap; gap:10px; border-color:#39C6F4;">
+        <strong>➕ เพิ่มสปอนเซอร์ใหม่:</strong>
+        <select id="new-sponsor-tier" style="width:auto;">
+          <option value="premium-gold">PREMIUM GOLD (ใหญ่สุด)</option>
+          <option value="premium">PREMIUM (ใหญ่)</option>
+          <option value="gold">GOLD (กลาง)</option>
+          <option value="silver">SILVER (เล็ก)</option>
+        </select>
+        <input type="text" id="new-sponsor-name" placeholder="ชื่อบริษัท/ผู้สนับสนุน" style="width:200px;">
+        <label class="btn-outline-sm" style="cursor:pointer;">
+          📤 เลือกโลโก้ & เพิ่มทันที <input type="file" accept="image/*" hidden onchange="addNewSponsor(this)">
+        </label>
+      </div>
+    `);
+  }
+}
+
+// 4. ฟังก์ชันอัปโหลดรูปภาพเข้า Google Drive แยกโฟลเดอร์ และเปลี่ยนภาพบนเว็บทันที
+async function uploadAndReplaceImage(input, imgSelector, folderName, fileName) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const imgEl = document.querySelector(imgSelector);
+
+  // แสดงพรีวิวทันที
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const dataUrl = e.target.result;
+    if (imgEl) {
+      imgEl.src = dataUrl;
+      imgEl.style.display = "inline-block";
+      if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = "none";
+    }
+
+    // ส่งขึ้น Google Drive ผ่าน Apps Script
+    if (GAS_WEB_APP_URL) {
+      try {
+        const base64 = dataUrl.split(",")[1];
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "uploadAsset",
+            folderName: folderName,
+            fileName: fileName,
+            mimeType: file.type,
+            base64: base64
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success" && result.url) {
+          if (imgEl) imgEl.src = result.url;
+          saveAllLiveChanges(true); // บันทึกลิงก์รูปใหม่ลง Google Sheets อัตโนมัติ
+          alert("✅ อัปโหลดรูปภาพเข้า Google Drive เรียบร้อยแล้ว!");
+        }
+      } catch (err) {
+        alert("⚠️ อัปโหลดรูปเข้า Drive ไม่สำเร็จ: " + err.message);
+      }
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// 5. ระบบจัดการสปอนเซอร์ 4 ระดับ (เรียงตามระดับ + ขึ้นข้อความเมื่อว่าง)
+async function addNewSponsor(input) {
+  if (!input.files || !input.files[0]) return;
+  const tier = document.getElementById("new-sponsor-tier").value;
+  const name = document.getElementById("new-sponsor-name").value.trim() || "Sponsor";
+  const file = input.files[0];
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const dataUrl = e.target.result;
+    let finalUrl = dataUrl;
+
+    if (GAS_WEB_APP_URL) {
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "uploadAsset",
+            folderName: "Sponsors_" + tier,
+            fileName: name,
+            mimeType: file.type,
+            base64: dataUrl.split(",")[1]
+          })
+        });
+        const result = await res.json();
+        if (result.status === "success" && result.url) finalUrl = result.url;
+      } catch (err) {
+        console.error("Upload sponsor error:", err);
+      }
+    }
+
+    SPONSORS_DATA[tier].push({ name, url: finalUrl });
+    document.getElementById("new-sponsor-name").value = "";
+    input.value = "";
+    renderAllSponsors();
+    saveAllLiveChanges(true);
+    alert("✅ เพิ่มสปอนเซอร์เรียบร้อยแล้ว!");
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeSponsor(tier, index) {
+  if (!confirm("ต้องการลบโลโก้สปอนเซอร์นี้ใช่หรือไม่?")) return;
+  SPONSORS_DATA[tier].splice(index, 1);
+  renderAllSponsors();
+  saveAllLiveChanges(true);
+}
+
+function renderAllSponsors() {
+  const tiers = ["premium-gold", "premium", "gold", "silver"];
+  tiers.forEach(tier => {
+    const grid = document.getElementById("sponsor-" + tier);
+    if (!grid) return;
+    const list = SPONSORS_DATA[tier] || [];
+
+    if (list.length === 0) {
+      grid.innerHTML = `<p class="sponsor-empty-text">ไม่มีรายการสปอนเซอร์</p>`;
+    } else {
+      grid.innerHTML = list.map((sp, idx) => `
+        <div class="sponsor-item-wrap">
+          <button class="admin-only-ctrl btn-del-sponsor" onclick="removeSponsor('${tier}', ${idx})" title="ลบสปอนเซอร์">✕</button>
+          <div class="sponsor-circle" title="${sp.name}">
+            <img src="${sp.url}" alt="${sp.name}">
+          </div>
+        </div>
+      `).join("");
+    }
+  });
+}
+
+// 6. ระบบเปลี่ยนฟอนต์และปรับขนาดตัวอักษรทั้งเว็บ
+function changeSiteFont(fontVal) {
+  document.documentElement.style.setProperty("--site-font", fontVal);
+}
+
+function changeSiteScale(percentVal) {
+  document.documentElement.style.fontSize = percentVal + "%";
+  const label = document.getElementById("admin-scale-val");
+  if (label) label.textContent = percentVal + "%";
+}
+
+// 7. บันทึกข้อความที่แก้สด ฟอนต์ ขนาด รูปภาพ และสปอนเซอร์ทั้งหมดขึ้น Google Sheets
+async function saveAllLiveChanges(silent = false) {
+  const liveTexts = {};
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    liveTexts[el.getAttribute("data-editable")] = el.innerHTML;
+  });
+
+  const liveImages = {
+    heroLogo: document.querySelector(".hero-logo-img")?.src || "",
+    payapLogo: document.querySelector(".about-venue-logo img")?.src || "",
+    qrPayment: document.querySelector("#payment-qr-img")?.src || ""
+  };
+
+  const fontVal = document.getElementById("admin-font-select")?.value || "'Kanit', sans-serif";
+  const scaleVal = document.getElementById("admin-scale-range")?.value || "100";
+
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+
+  const mergedSettings = {
+    ...baseSettings,
+    liveTexts: JSON.stringify(liveTexts),
+    liveImages: JSON.stringify(liveImages),
+    sponsors: JSON.stringify(SPONSORS_DATA),
+    siteFont: fontVal,
+    siteScale: scaleVal
+  };
+
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(mergedSettings));
+
+  if (GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveSettings", settings: mergedSettings })
+      });
+      if (!silent) alert("✅ บันทึกการแก้ไขสด ฟอนต์ ขนาด และสปอนเซอร์ขึ้นระบบออนไลน์เรียบร้อยแล้ว!");
+    } catch (err) {
+      if (!silent) alert("⚠️ บันทึกในเครื่องแล้ว แต่ส่งขึ้น Google Sheets ไม่สำเร็จ: " + err.message);
+    }
+  } else if (!silent) {
+    alert("✅ บันทึกการแก้ไขในเครื่องนี้เรียบร้อยแล้ว!");
+  }
+}
+
+// 8. เชื่อมต่อเข้ากับระบบล็อกอินและการโหลดค่าเริ่มต้นของเว็บ
+const _prevApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _prevApplySettings(data);
+  if (!data) return;
+
+  if (data.siteFont) {
+    changeSiteFont(data.siteFont);
+    const sel = document.getElementById("admin-font-select");
+    if (sel) sel.value = data.siteFont;
+  }
+
+  if (data.siteScale) {
+    changeSiteScale(data.siteScale);
+    const rng = document.getElementById("admin-scale-range");
+    if (rng) rng.value = data.siteScale;
+  }
+
+  if (data.liveTexts) {
+    try {
+      const texts = typeof data.liveTexts === "string" ? JSON.parse(data.liveTexts) : data.liveTexts;
+      const editableSelectors = [
+        "#home-about-title", "#home-about-desc",
+        ".hero-main-title", ".hero-sub-title", ".hero-location-tag",
+        ".about-info-card h3", ".highlight-date", ".highlight-venue", ".about-desc",
+        "#bank-info-text", ".trophy-showcase h3", ".intl-banner h3", ".intl-banner p"
+      ];
+      editableSelectors.forEach((sel, i) => {
+        document.querySelectorAll(sel).forEach((el, j) => {
+          const key = `edit_${i}_${j}`;
+          if (texts[key] !== undefined) el.innerHTML = texts[key];
+        });
+      });
+    } catch (e) { console.error(e); }
+  }
+
+  if (data.liveImages) {
+    try {
+      const imgs = typeof data.liveImages === "string" ? JSON.parse(data.liveImages) : data.liveImages;
+      if (imgs.heroLogo && !imgs.heroLogo.endsWith("index.html")) {
+        const el = document.querySelector(".hero-logo-img");
+        if (el) { el.src = imgs.heroLogo; el.style.display = "inline-block"; }
+      }
+      if (imgs.payapLogo && !imgs.payapLogo.endsWith("index.html")) {
+        const el = document.querySelector(".about-venue-logo img");
+        if (el) {
+          el.src = imgs.payapLogo; el.style.display = "inline-block";
+          if (el.nextElementSibling) el.nextElementSibling.style.display = "none";
+        }
+      }
+      if (imgs.qrPayment && !imgs.qrPayment.endsWith("index.html")) {
+        const el = document.querySelector("#payment-qr-img");
+        if (el) {
+          el.src = imgs.qrPayment; el.style.display = "inline-block";
+          if (el.nextElementSibling) el.nextElementSibling.style.display = "none";
+        }
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  if (data.sponsors) {
+    try {
+      SPONSORS_DATA = typeof data.sponsors === "string" ? JSON.parse(data.sponsors) : data.sponsors;
+    } catch (e) { console.error(e); }
+  }
+  renderAllSponsors();
+};
+
+// เปิดโหมดแก้ไขสดอัตโนมัติเมื่อล็อกอินสำเร็จหรือเคยล็อกอินค้างไว้
+document.addEventListener("DOMContentLoaded", () => {
+  renderAllSponsors();
+  if (localStorage.getItem("pyrc_admin_logged_in") === "true") {
+    enableAdminLiveMode();
+  }
+});
+
+const _prevHandleAdminLogin = handleAdminLogin;
+handleAdminLogin = async function (e) {
+  await _prevHandleAdminLogin(e);
+  if (localStorage.getItem("pyrc_admin_logged_in") === "true") {
+    enableAdminLiveMode();
+  }
+};
+
+const _prevHandleAdminLogout = handleAdminLogout;
+handleAdminLogout = function () {
+  disableAdminLiveMode();
+  _prevHandleAdminLogout();
+};
+
