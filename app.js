@@ -1543,24 +1543,125 @@ saveAllLiveChanges = async function (silent = false) {
 };
 
 
-// แปลงลิงก์รูปภาพจาก Google Drive ให้เบราว์เซอร์แสดงผลได้ 100% (แก้ปัญหารูปแตก)
-function normalizeDriveImageUrl(url) {
+// =========================================================
+// แก้ไขลิงก์รูปภาพ Google Drive & โหลดรายชื่อผู้สมัครให้แอดมินสมบูรณ์ 100%
+// =========================================================
+function getValidDriveImgUrl(url) {
   if (!url) return "";
+  if (url.startsWith("data:image")) return url;
   const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
   if (match && match[1]) {
-    return `https://google.com{match[1]}&sz=w800`;
+    // ประกอบลิงก์แสดงภาพจาก Google Drive อย่างถูกต้อง
+    return "https://" + "https://google.com" + match[1] + "&sz=w1000";
   }
   return url;
 }
 
-const _cleanRenderSponsors = renderAllSponsors;
-renderAllSponsors = function () {
-  ["premium-gold", "premium", "gold", "silver"].forEach(tier => {
-    if (SPONSORS_DATA[tier]) {
-      SPONSORS_DATA[tier].forEach(sp => {
-        sp.url = normalizeDriveImageUrl(sp.url);
+// แปลงลิงก์รูปภาพทั้งหมดตอนดึงข้อมูลจาก Google Sheets
+const _finalApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  if (!data) return;
+
+  if (data.sponsors) {
+    try {
+      const parsedSp = typeof data.sponsors === "string" ? JSON.parse(data.sponsors) : data.sponsors;
+      ["premium-gold", "premium", "gold", "silver"].forEach(tier => {
+        if (Array.isArray(parsedSp[tier])) {
+          parsedSp[tier] = parsedSp[tier].map(sp => ({
+            name: sp.name || "Sponsor",
+            url: getValidDriveImgUrl(sp.url)
+          }));
+        }
       });
+      data.sponsors = parsedSp;
+    } catch (e) { console.error(e); }
+  }
+
+  if (data.liveImages) {
+    try {
+      const imgs = typeof data.liveImages === "string" ? JSON.parse(data.liveImages) : data.liveImages;
+      if (imgs.heroLogo) imgs.heroLogo = getValidDriveImgUrl(imgs.heroLogo);
+      if (imgs.payapLogo) imgs.payapLogo = getValidDriveImgUrl(imgs.payapLogo);
+      if (imgs.qrPayment) imgs.qrPayment = getValidDriveImgUrl(imgs.qrPayment);
+      data.liveImages = imgs;
+    } catch (e) { console.error(e); }
+  }
+
+  _finalApplySettings(data);
+};
+
+// อัปเดตฟังก์ชันเพิ่มสปอนเซอร์ให้ใช้ลิงก์ที่ถูกต้องทันที
+addSponsorDirect = async function (input, tier) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const name = file.name.replace(/\.[^/.]+$/, "");
+
+  try {
+    const { dataUrl, mimeType } = await prepareImageForUpload(file);
+    let finalUrl = dataUrl;
+
+    if (GAS_WEB_APP_URL) {
+      const res = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "uploadAsset",
+          folderName: "Sponsors_" + tier,
+          fileName: name,
+          mimeType: mimeType,
+          base64: dataUrl.split(",")[1]
+        })
+      });
+      const result = await res.json();
+      if (result.status === "success" && result.url) {
+        finalUrl = getValidDriveImgUrl(result.url);
+      }
     }
+
+    if (!SPONSORS_DATA[tier]) SPONSORS_DATA[tier] = [];
+    SPONSORS_DATA[tier].push({ name, url: finalUrl });
+    renderAllSponsors();
+    await saveAllLiveChanges(true);
+    alert("✅ เพิ่มโลโก้สปอนเซอร์และบันทึกลงระบบเรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เพิ่มสปอนเซอร์ไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+};
+
+// บังคับอัปเดตตารางผู้เข้าแข่งขันทันทีที่เข้า-ออกโหมดแอดมิน
+enableAdminLiveMode = function () {
+  document.body.classList.add("is-admin-mode");
+  const bar = document.getElementById("admin-floating-bar");
+  if (bar) bar.classList.remove("hidden");
+
+  const editableSelectors = [
+    "#home-about-title", "#home-about-desc",
+    ".hero-main-title", ".hero-sub-title", ".hero-location-tag",
+    ".about-info-card h3", ".highlight-date", ".highlight-venue", ".about-desc",
+    "#bank-info-text", ".trophy-showcase h3", ".intl-banner h3", ".intl-banner p"
+  ];
+
+  editableSelectors.forEach((sel, i) => {
+    document.querySelectorAll(sel).forEach((el, j) => {
+      el.setAttribute("contenteditable", "true");
+      el.setAttribute("data-editable", `edit_${i}_${j}`);
+    });
   });
-  _cleanRenderSponsors();
+
+  injectAdminInlineButtons();
+  renderAllSponsors();
+  filterApplicants();
+};
+
+disableAdminLiveMode = function () {
+  document.body.classList.remove("is-admin-mode");
+  const bar = document.getElementById("admin-floating-bar");
+  if (bar) bar.classList.add("hidden");
+
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    el.removeAttribute("contenteditable");
+  });
+
+  renderAllSponsors();
+  filterApplicants();
 };
