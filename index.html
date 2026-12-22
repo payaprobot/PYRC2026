@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PYRC 2027 — Payap Robot Contest | North Thailand Championship 2027</title>
+  <!-- Google Fonts: Kanit & Orbitron สำหรับฟอนต์แนวไซไฟ/อีสปอร์ต -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- แถบประกาศด่วนหน้างาน (เปิด/ปิดได้จากระบบหลังบ้าน) -->
+  <div id="announcement-bar" class="announcement-bar hidden">
+    <span id="announcement-text">📢 ประกาศ: ยินดีต้อนรับสู่การแข่งขัน PYRC 2027 ณ อาคารสายธารธรรม มหาวิทยาลัยพายัพ</span>
+  </div>
+
+  <!-- แถบเมนูหลักด้านบน (Navbar) -->
+  <header class="navbar">
+    <div class="nav-container">
+      <!-- โลโก้ Artron Academy: คลิก 1 ครั้ง = กลับหน้าหลัก | คลิก 2 ครั้ง = เปิดล็อกอินหลังบ้าน -->
+      <div id="brand-logo" class="brand-logo" title="คลิกเพื่อกลับหน้าหลัก">
+        <img src="assets/logo-artron.png" alt="Artron Academy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="logo-fallback" style="display:none;">
+          <span class="logo-icon">⚡</span>
+          <div class="logo-text">
+            <strong>ARTRON</strong>
+            <small>ACADEMY</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ปุ่มเมนูมือถือ -->
+      <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+
+      <!-- รายการเมนูทั้ง 8 เมนูตามแบบ Canva -->
+      <nav id="nav-menu" class="nav-menu">
+        <a href="#home" class="nav-link active" data-target="home">HOME</a>
+        <a href="#about" class="nav-link" data-target="about">ABOUT</a>
+        <a href="#categories" class="nav-link" data-target="categories">CATEGORIES</a>
+        <a href="#schedule" class="nav-link" data-target="schedule">SCHEDULE</a>
+        <a href="#award" class="nav-link" data-target="award">AWARD</a>
+        <a href="#results" class="nav-link" data-target="results">RESULTS</a>
+        <a href="#applicants" class="nav-link" data-target="applicants">APPLICANTS</a>
+        <a href="#register" class="nav-link nav-register-btn" data-target="register">REGISTER</a>
+      </nav>
+    </div>
+  </header>
+
+     <!-- ระบบฉากหลังมีชีวิต (ฉากหลัก + ทะเลหมอกไหล + แสงแดดมีชีวิต + กิ่งไม้พุ่มใหญ่ + ใบไม้ปลิว) -->
+  <div class="living-bg-wrapper">
+    <div class="bg-layer-stadium"></div>
+    <!-- ทะเลหมอกและเมฆไหลเอื่อย 2 ชั้น -->
+    <div class="bg-layer-mist mist-1"></div>
+    <div class="bg-layer-mist mist-2"></div>
+    <!-- ดวงอาทิตย์และลำแสงหายใจ -->
+    <div class="bg-layer-sun-rays"></div>
+    <div class="bg-layer-sun"></div>
+    <!-- แสงสะท้อนบนพื้นสนามด้านล่าง -->
+    <div class="bg-layer-floor-glow"></div>
+
+    <!-- กิ่งไม้มุมซ้ายบนแตกแขนงเยอะ แข็งแรง โยกเบาๆ และใบไม้พริ้วตามลม -->
+        <svg class="bg-layer-tree" viewBox="0 0 600 380" fill="none" xmlns="http://w3.org">
+    <g fill="#041026">
+        <!-- กิ่งหลักและกิ่งแขนงที่แตกตัวเยอะขึ้น -->
+        <path d="M-20,-10 C90,22 210,65 360,130 C250,82 135,40 -20,14 Z" />
+        <path d="M60,16 C140,8 220,16 310,42 C225,22 145,18 60,26 Z" />
+        <path d="M110,42 C175,85 230,135 285,195 C232,142 178,94 102,48 Z" />
+        <path d="M180,62 C240,55 300,68 365,98 C302,75 245,65 180,72 Z" />
+        <path d="M40,55 C95,95 140,145 180,205 C138,150 92,102 32,62 Z" />
+        <path d="M145,105 C195,112 240,132 285,165 C240,138 195,120 140,112 Z" />
+        <path d="M10,100 C55,140 90,185 115,240 C85,190 50,148 5,108 Z" />
+
+        <!-- พุ่มใบไม้เรียวเล็กกระจายตามกิ่งแขนง (ขยับพริ้วแยกกลุ่ม) -->
+        <g class="leaf-group-a">
+          <path d="M295,35 C315,26 335,32 342,42 C328,48 308,45 295,35 Z" />
+          <path d="M260,24 C280,12 302,15 312,25 C296,33 276,32 260,24 Z" />
+          <path d="M345,122 C366,115 386,122 394,134 C378,139 358,134 345,122 Z" />
+          <path d="M312,106 C332,96 354,102 364,114 C348,121 328,117 312,106 Z" />
+          <path d="M352,90 C372,82 392,88 400,100 C384,105 365,101 352,90 Z" />
+          <path d="M272,182 C292,185 308,198 310,212 C295,210 280,198 272,182 Z" />
+        </g>
+
+        <g class="leaf-group-b">
+          <path d="M220,18 C238,6 258,8 268,18 C252,26 234,25 220,18 Z" />
+          <path d="M275,88 C295,78 316,84 326,95 C310,102 290,99 275,88 Z" />
+          <path d="M315,74 C335,64 355,68 365,80 C349,87 330,84 315,74 Z" />
+          <path d="M242,152 C262,154 278,166 282,180 C266,178 250,166 242,152 Z" />
+          <path d="M272,155 C292,156 310,168 314,182 C298,180 282,168 272,155 Z" />
+          <path d="M168,192 C186,198 198,212 198,226 C184,222 172,208 168,192 Z" />
+        </g>
+
+        <g class="leaf-group-c">
+          <path d="M180,15 C196,4 214,6 224,15 C209,22 192,22 180,15 Z" />
+          <path d="M235,72 C254,62 274,66 284,78 C268,85 250,82 235,72 Z" />
+          <path d="M208,122 C226,123 242,134 246,148 C230,146 216,135 208,122 Z" />
+          <path d="M140,162 C158,166 172,178 174,192 C160,190 146,178 140,162 Z" />
+          <path d="M105,225 C120,234 130,248 128,262 C115,256 106,240 105,225 Z" />
+          <path d="M82,195 C98,202 108,216 108,230 C94,225 84,210 82,195 Z" />
+        </g>
+
+        <!-- พุ่มใบโคนกิ่งมุมซ้ายบน -->
+        <path d="M-15,-5 C45,-8 115,15 160,58 C128,92 65,120 -15,125 Z" opacity="0.95" />
+        <path d="M-10,85 C35,92 75,120 92,158 C60,162 20,142 -10,115 Z" opacity="0.9" />
+      </g>
+    </svg>
+
+    <!-- กล่องสำหรับใบไม้ปลิวผ่านหน้าจอ (ซ้ายบน -> ขวาล่างตามแรงลม) -->
+    <div id="falling-leaves-container"></div>
+
+    <div class="bg-overlay"></div>
+  </div>
+
+
+  <main>
+    <!-- ==========================================
+         1. หน้าหลัก (HOME)
+    =========================================== -->
+    <section id="home" class="page-section active">
+      <div class="container hero-section">
+        <div class="hero-grid">
+          <!-- ฝั่งซ้าย/กลาง: โลโก้ PYRC 2027 -->
+          <div class="hero-emblem-box">
+            <img src="assets/logo-pyrc.png" alt="PYRC 2027" class="hero-logo-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div class="pyrc-badge-fallback" style="display:none;">
+              <h1 class="orbitron-title">PYRC</h1>
+              <p class="subtitle-cyan">PAYAP ROBOT CONTEST</p>
+              <div class="champ-tag">NORTH THAILAND CHAMPIONSHIP 2027</div>
+            </div>
+          </div>
+
+                    <!-- ฝั่งขวา: ตัวนับถอยหลังแบบป้ายพลิก (Flip Clock) & ปุ่มสมัคร -->
+          <div class="hero-countdown-box">
+            <p class="countdown-label orbitron-text">COMPETITION STARTS IN</p>
+            <div class="flip-clock-wrapper">
+              <div class="flip-group">
+                <div class="flip-card" id="flip-days">
+                  <div class="flip-hinge"></div>
+                  <div class="flip-top"><span class="orbitron-text">00</span></div>
+                  <div class="flip-bottom"><span class="orbitron-text">00</span></div>
+                  <div class="flip-leaf">
+                    <div class="flip-leaf-front"><span class="orbitron-text">00</span></div>
+                    <div class="flip-leaf-back"><span class="orbitron-text">00</span></div>
+                  </div>
+                </div>
+                <span class="flip-label orbitron-text">DAYS</span>
+              </div>
+
+              <div class="flip-group">
+                <div class="flip-card" id="flip-hours">
+                  <div class="flip-hinge"></div>
+                  <div class="flip-top"><span class="orbitron-text">00</span></div>
+                  <div class="flip-bottom"><span class="orbitron-text">00</span></div>
+                  <div class="flip-leaf">
+                    <div class="flip-leaf-front"><span class="orbitron-text">00</span></div>
+                    <div class="flip-leaf-back"><span class="orbitron-text">00</span></div>
+                  </div>
+                </div>
+                <span class="flip-label orbitron-text">HRS</span>
+              </div>
+
+              <div class="flip-group">
+                <div class="flip-card" id="flip-mins">
+                  <div class="flip-hinge"></div>
+                  <div class="flip-top"><span class="orbitron-text">00</span></div>
+                  <div class="flip-bottom"><span class="orbitron-text">00</span></div>
+                  <div class="flip-leaf">
+                    <div class="flip-leaf-front"><span class="orbitron-text">00</span></div>
+                    <div class="flip-leaf-back"><span class="orbitron-text">00</span></div>
+                  </div>
+                </div>
+                <span class="flip-label orbitron-text">MINS</span>
+              </div>
+
+              <div class="flip-group">
+                <div class="flip-card" id="flip-secs">
+                  <div class="flip-hinge"></div>
+                  <div class="flip-top"><span class="orbitron-text">00</span></div>
+                  <div class="flip-bottom"><span class="orbitron-text">00</span></div>
+                  <div class="flip-leaf">
+                    <div class="flip-leaf-front"><span class="orbitron-text">00</span></div>
+                    <div class="flip-leaf-back"><span class="orbitron-text">00</span></div>
+                  </div>
+                </div>
+                <span class="flip-label orbitron-text">SECS</span>
+              </div>
+            </div>
+
+        <button class="btn-glow-primary orbitron-text" onclick="navigateTo('register')">REGISTER</button>
+          </div>
+        </div> <!-- <--- เพิ่ม </div> ตัวนี้เข้าไป 1 ตัว เพื่อปิดกล่องแบ่งซ้าย-ขวา (.hero-grid) -->
+
+        <!-- แถบแจ้งช่วงวันเปิดรับสมัคร (ย้ายมาอยู่เหนือกล่องรายละเอียดงานตามที่ต้องการ) -->
+        <div id="reg-period-banner" class="reg-period-banner" style="margin-bottom: 22px;">
+          เปิดรับสมัครวันที่ <span id="reg-date-text">6 มกราคม 2570 ถึง 1 มีนาคม 2570</span>
+        </div>
+
+              </div> <!-- ปิด .container ของส่วนบน -->
+
+      <!-- แถบสีขาวเต็มความกว้าง (ซ้ายสุดไปขวาสุด) แสดงรายละเอียดงาน -->
+      <div class="full-white-about-band">
+        <div class="container text-center">
+          <h2 id="home-about-title" class="white-band-title">เกี่ยวกับการแข่งขัน</h2>
+          <p id="home-about-desc" class="white-band-desc">
+            เวทีการแข่งขันหุ่นยนต์ระดับภาคเหนือ เปิดโอกาสให้เยาวชนและนักพัฒนาหุ่นยนต์ได้แสดงศักยภาพ ความคิดสร้างสรรค์<br>
+            และทักษะทางวิศวกรรม ผ่านการแข่งขันมาตรฐานระดับ Championship จากมหาวิทยาลัยพายัพ จังหวัดเชียงใหม่
+          </p>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==========================================
+         2. หน้าข้อมูลงาน & สปอนเซอร์ (ABOUT & SPONSORS)
+    =========================================== -->
+    <section id="about" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="orbitron-title">PYRC – PAYAP ROBOT CONTEST</h2>
+          <p class="section-subtitle orbitron-text">NORTH THAILAND CHAMPIONSHIP 2027</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="glass-card about-info-card">
+            <h3>PYRC 2027 — PAYAP ROBOT CONTEST</h3>
+            <p class="highlight-date">จัดขึ้นระหว่างวันที่ 27–28 มีนาคม 2570</p>
+            <p class="highlight-venue">ณ อาคารสายธารธรรม มหาวิทยาลัยพายัพ จังหวัดเชียงใหม่</p>
+            <p class="about-desc">
+              เปิดเวทีให้นักเรียน เยาวชน และทีมแข่งขันจากทั่วประเทศ ได้แสดงศักยภาพด้าน <strong>Robotics, Engineering, Programming และ Innovation</strong> ผ่านการแข่งขันหุ่นยนต์หลากหลายประเภทและสนามแข่งขันมาตรฐาน พร้อมระบบแสง สี เสียง การถ่ายทอดสด และบรรยากาศระดับ Championship
+            </p>
+            <p class="about-desc">
+              ภายในงานแบ่งพื้นที่การแข่งขันออกเป็นหลายโซนอย่างเป็นสัดส่วน พร้อมพื้นที่สำหรับผู้เข้าแข่งขัน กรรมการ ผู้ชม และการเตรียมหุ่นยนต์ รวมถึงกิจกรรมและพื้นที่จัดแสดงด้านเทคโนโลยีและนวัตกรรม เพื่อสร้างประสบการณ์การแข่งขันที่สนุก เข้มข้น และเป็นมืออาชีพ พร้อมเปิดโอกาสให้ผู้เข้าแข่งขันชิงสิทธิ์ก้าวสู่การแข่งขันระดับนานาชาติ
+            </p>
+            <div class="venue-footer">
+              <span class="orbitron-text">27–28 MARCH 2027 | PAYAP UNIVERSITY, CHIANG MAI</span>
+              <a href="https://google.comิทยาลัยพายัพ+เชียงใหม่" target="_blank" class="btn-outline-sm">📍 ดูแผนที่ Google Maps</a>
+            </div>
+          </div>
+
+          <div class="about-venue-logo">
+            <img src="assets/logo-payap.png" alt="Payap University" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="payap-fallback" style="display:none;">
+              <h3>PAYAP</h3>
+              <span>UNIVERSITY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ส่วนผู้สนับสนุน (SPONSOR) จัดเรียงตามระดับขนาด -->
+        <div class="sponsors-wrapper">
+          <h2 class="orbitron-title text-center">SPONSOR</h2>
+
+          <div class="sponsor-tier">
+            <h4 class="orbitron-text tier-title">PREMIUM GOLD</h4>
+            <div id="sponsor-premium-gold" class="sponsor-grid tier-xl">
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+            </div>
+          </div>
+
+          <div class="sponsor-tier">
+            <h4 class="orbitron-text tier-title">PREMIUM</h4>
+            <div id="sponsor-premium" class="sponsor-grid tier-lg">
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+            </div>
+          </div>
+
+          <div class="sponsor-tier">
+            <h4 class="orbitron-text tier-title">GOLD</h4>
+            <div id="sponsor-gold" class="sponsor-grid tier-md">
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+            </div>
+          </div>
+
+          <div class="sponsor-tier">
+            <h4 class="orbitron-text tier-title">SILVER</h4>
+            <div id="sponsor-silver" class="sponsor-grid tier-sm">
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+              <div class="sponsor-circle">SPONSOR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+
+
+      <!-- =========================================================
+       หน้าต่างป๊อปอัป (MODALS): กติกา, ขอบคุณ, ล็อกอิน, หลังบ้าน
+  ========================================================== -->
+  
+  <!-- 1. หน้าต่างรายละเอียดกติกา -->
+  <div id="rule-modal" class="modal hidden">
+    <div class="glass-card modal-content">
+      <button class="btn-back-modal" onclick="closeModal('rule-modal')">↩ BACK</button>
+      <div class="rule-modal-header">
+        <div class="modal-mascot-box">
+          <img id="modal-rule-img" src="" alt="Robot Mascot">
+        </div>
+        <h2 id="modal-rule-title" class="orbitron-title">CATEGORY NAME</h2>
+        <span id="modal-rule-meta" class="category-badge">ทีมละ 2 คน</span>
+      </div>
+      <div class="rule-detail-body">
+        <h4>กติกาการแข่งขัน <span id="modal-rule-subtitle"></span></h4>
+        <div id="modal-rule-details"></div>
+      </div>
+      <div class="rule-modal-actions">
+        <a id="modal-rule-pdf" href="#" target="_blank" class="btn-glow-primary btn-sm orbitron-text">📄 ดาวน์โหลดกติกา (PDF)</a>
+        <button class="btn-outline-sm" onclick="closeModal('rule-modal'); navigateTo('register');">สมัครรายการนี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. หน้าต่างขอบคุณหลังลงทะเบียน & QR LINE OpenChat -->
+  <div id="thankyou-modal" class="modal hidden">
+    <div class="glass-card modal-content text-center">
+      <button class="btn-back-modal" onclick="closeModal('thankyou-modal')">↩ BACK</button>
+      <h2 style="color: var(--cyan-glow); margin-bottom: 15px;">-------- ขอบคุณสำหรับการลงทะเบียน --------</h2>
+      <div class="qr-image-box">
+        <img src="assets/qr-line.png" alt="LINE OpenChat QR Code" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="qr-fallback" style="display:none;">[ ภาพ QR Code LINE OpenChat ]</div>
+      </div>
+      <h3 class="orbitron-text" style="margin-top: 12px;">GROUP LINE OPEN CHAT</h3>
+      <p style="color: #ffd700; margin-top: 8px;">***รบกวนผู้เข้าร่วมการแข่งขันทุกรายการ เข้าภายในกลุ่ม เพื่อพูดคุย / สอบถาม / แจ้งปัญหา***</p>
+    </div>
+  </div>
+
+  <!-- 3. หน้าต่างป๊อปอัปล็อกอินหลังบ้าน (เปิดเมื่อดับเบิลคลิกโลโก้) -->
+  <div id="admin-login-modal" class="modal hidden">
+    <div class="glass-card modal-content modal-sm">
+      <button class="btn-back-modal" onclick="closeModal('admin-login-modal')">✕ ปิด</button>
+      <h3 class="orbitron-text text-center" style="margin-bottom: 6px;">🔐 ADMIN ACCESS</h3>
+      <p class="text-center" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">ระบบจัดการหลังบ้าน PYRC 2027</p>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>ชื่อผู้ใช้ (Username)</label>
+          <input type="text" id="admin-user" required autocomplete="off" placeholder="admin">
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่าน (Password)</label>
+          <input type="password" id="admin-pass" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-submit-full">เข้าสู่ระบบหลังบ้าน</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. หน้าต่างแผงควบคุมหลังบ้าน (ADMIN DASHBOARD) -->
+  <div id="admin-dashboard-modal" class="modal hidden">
+    <div class="glass-card modal-content modal-xl">
+            <div class="admin-header">
+        <h3 class="orbitron-text">⚙️ PYRC 2027 — ADMIN DASHBOARD</h3>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-outline-sm" onclick="closeModal('admin-dashboard-modal')">พับเก็บหน้าต่าง</button>
+          <button class="btn-danger-sm" onclick="handleAdminLogout()">ออกจากระบบ</button>
+        </div>
+      </div>
+
+
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('admin-tab-control', this)">ควบคุมหน้างาน & โลโก้</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('admin-tab-applicants', this)">ตรวจสลิป & ผู้สมัคร</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('admin-tab-brackets', this)">อัปเดตสายแข่ง</button>
+      </div>
+
+      <div id="admin-tab-control" class="admin-panel active">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>สถานะการรับสมัคร</label>
+            <select id="admin-reg-status">
+              <option value="OPEN">🟢 เปิดรับสมัครปกติ</option>
+              <option value="CLOSED">🔴 ปิดรับสมัครชั่วคราว</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>วัน-เวลาเป้าหมายนับถอยหลัง (Countdown)</label>
+            <input type="datetime-local" id="admin-countdown-target" value="2027-03-27T08:30">
+          </div>
+        </div>
+
+                <div class="form-row-2">
+          <div class="form-group">
+            <label>📅 ช่วงวันรับสมัคร (แถบแคปซูลหน้าแรก)</label>
+            <input type="text" id="admin-reg-date-input" value="6 มกราคม 2570 ถึง 1 มีนาคม 2570">
+          </div>
+          <div class="form-group">
+            <label>📢 ข้อความประกาศด่วนบนสุด (เว้นว่างเพื่อซ่อน)</label>
+            <input type="text" id="admin-announcement-input" value="" placeholder="เช่น เปิดลงทะเบียนหน้างานที่จุด A">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>เปลี่ยนรูปโลโก้งาน PYRC</label>
+            <input type="file" id="admin-pyrc-logo-file" accept="image/*" onchange="previewAdminLogo(this, '.hero-logo-img')">
+          </div>
+          <div class="form-group">
+            <label>เปลี่ยนรูปโลโก้มุมซ้ายบน (Artron Academy)</label>
+            <input type="file" id="admin-brand-logo-file" accept="image/*" onchange="previewAdminLogo(this, '#brand-logo img')">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>หัวข้อรายละเอียดงาน (แถบสีขาวหน้าแรก)</label>
+          <input type="text" id="admin-home-title-input" value="เกี่ยวกับการแข่งขัน">
+        </div>
+
+        <div class="form-group">
+          <label>เนื้อหารายละเอียดของงาน (แถบสีขาวหน้าแรก)</label>
+          <textarea id="admin-home-desc-input" rows="3">เวทีการแข่งขันหุ่นยนต์ระดับภาคเหนือ เปิดโอกาสให้เยาวชนและนักพัฒนาหุ่นยนต์ได้แสดงศักยภาพ ความคิดสร้างสรรค์ และทักษะทางวิศวกรรม ผ่านการแข่งขันมาตรฐานระดับ Championship จากมหาวิทยาลัยพายัพ จังหวัดเชียงใหม่</textarea>
+        </div>
+
+        <button class="btn-submit-full" onclick="saveAdminSettings()">💾 บันทึกการตั้งค่าทั้งหมด</button>
+      </div>
+
+      <div id="admin-tab-applicants" class="admin-panel hidden">
+        <p class="admin-panel-title">รายการผู้สมัครล่าสุด (เชื่อมต่อกับ Google Sheets เพื่อดูข้อมูลจริง)</p>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ชื่อทีม</th>
+                <th>รายการ / รุ่น</th>
+                <th>โรงเรียน</th>
+                <th>สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-applicants-tbody">
+              <tr>
+                <td>Payap RoboTech</td>
+                <td>SUMO ROBOT (500g RC)</td>
+                <td>โรงเรียนสาธิตมหาวิทยาลัยพายัพ</td>
+                <td><span style="color:#4ade80;">✅ ยืนยันแล้ว</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-tab-brackets" class="admin-panel hidden">
+        <div class="form-group">
+          <label>เลือกรายการแข่งขัน</label>
+          <select id="admin-bracket-cat"></select>
+        </div>
+        <div class="form-group">
+          <label>วางลิงก์สายการแข่งขัน (Challonge / Google Sheets URL)</label>
+          <input type="url" id="admin-bracket-url" placeholder="https://...">
+        </div>
+        <button class="btn-submit-full" onclick="saveAdminBracket()">💾 อัปเดตลิงก์สายการแข่งขัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
+  <script src="app.js"></script>
+</body>
+</html>

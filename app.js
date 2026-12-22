@@ -1,0 +1,464 @@
+const COMPETITION_DATA = [
+  { id: "travel", name: "ROBOT TRAVEL CHIANG MAI", emoji: "🤖", img: "assets/bot-travel.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 1200 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 1500 }], format: "หุ่นยนต์อัตโนมัติปฏิบัติภารกิจท่องเที่ยวและขนส่งตามจุดสำคัญในจังหวัดเชียงใหม่", size: "ไม่เกิน 25 x 25 x 25 ซม. น้ำหนักไม่เกิน 1,500 กรัม", scoring: "นับคะแนนจากการทำภารกิจสำเร็จและเวลาที่ใช้น้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
+  { id: "soccer", name: "SOCCER 2V2", emoji: "⚽", img: "assets/bot-soccer.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior (ไม่เกิน 12 ปี)", fee: 1500 }, { name: "รุ่น Open (ไม่จำกัดอายุ)", fee: 1800 }], format: "แข่งขันฟุตบอลหุ่นยนต์บังคับมือประเภททีม 2 ต่อ 2 ครึ่งละ 3 นาที", size: "เส้นผ่านศูนย์กลางไม่เกิน 22 ซม. น้ำหนักไม่เกิน 1,000 กรัม", scoring: "ทีมที่ทำประตูได้มากกว่าเมื่อหมดเวลาจะเป็นฝ่ายชนะ", pdfUrl: "#", bracketUrl: "" },
+  { id: "sumo", name: "SUMO ROBOT", emoji: "🥋", img: "assets/bot-sumo.png", teamSize: "เดี่ยว หรือ ทีมไม่เกิน 2 คน", divisions: [{ name: "500g RC Sumo", fee: 900 }, { name: "1,000g RC Sumo", fee: 900 }, { name: "1,000g Auto Sumo", fee: 1000 }], format: "ดันหุ่นยนต์คู่ต่อสู้ให้ออกนอกเวทีโดเฮียว ชนะ 2 ใน 3 ยก", size: "ฐานไม่เกิน 15x15 ซม. (500g) และ 20x20 ซม. (1,000g)", scoring: "ได้ 1 แต้มเมื่อดันคู่ต่อสู้ออกนอกเส้นขาว", pdfUrl: "#", bracketUrl: "" },
+  { id: "linetracing", name: "LINE TRACING", emoji: "🛤️", img: "assets/bot-linetracing.png", teamSize: "ประเภทเดี่ยว (1 คน)", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 900 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 900 }], format: "หุ่นยนต์อัตโนมัติวิ่งตามเส้นทางวิบากสู่เส้นชัยให้เร็วที่สุด", size: "ไม่เกิน 20 x 25 ซม. ไม่จำกัดความสูง", scoring: "ตัดสินจากเวลาที่วิ่งเข้าเส้นชัยน้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
+  { id: "ringmaster", name: "RINGMASTER", emoji: "⭕", img: "assets/bot-ringmaster.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior", fee: 1500 }, { name: "รุ่น Advanced", fee: 1800 }], format: "บังคับหุ่นยนต์คีบและวางห่วงลงบนเสาคะแนนภายใน 3 นาที", size: "เริ่มต้นไม่เกิน 25 x 25 x 25 ซม.", scoring: "นับคะแนนตามจำนวนห่วงและระดับความสูงของเสา", pdfUrl: "#", bracketUrl: "" },
+  { id: "ros", name: "ROS CHALLENGE", emoji: "⚙️", img: "assets/bot-ros.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่นมัธยมปลาย / อาชีวะ / อุดมศึกษา", fee: 1800 }], format: "พัฒนาระบบหุ่นยนต์อัตโนมัติด้วย ROS เพื่อสร้างแผนที่และนำทาง", size: "ไม่เกิน 40 x 40 x 50 ซม.", scoring: "ความแม่นยำของการสร้างแผนที่และการหลบหลีกสิ่งกีดขวาง", pdfUrl: "#", bracketUrl: "" },
+  { id: "aiselfdriving", name: "AI SELF DRIVING CAR", emoji: "🚗", img: "assets/bot-aicar.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Open (อายุ 13–22 ปี)", fee: 1800 }], format: "รถยนต์ไร้คนขับประมวลผลภาพด้วย AI ตรวจจับเลนถนนและป้ายจราจร", size: "ฐานล้อมาตรฐาน 1/10 หรือ 1/16", scoring: "ความถูกต้องตามกฎจราจรและความเร็วเข้าเส้นชัย", pdfUrl: "#", bracketUrl: "" }
+];
+
+const SCHEDULE_DATA = {
+  day1: [
+    { time: "08:00 - 09:00", title: "ลงทะเบียนและตรวจสภาพหุ่นยนต์ (Check-in)", desc: "รายงานตัว ณ อาคารสายธารธรรม และเปิดสนามซ้อม" },
+    { time: "09:00 - 09:30", title: "พิธีเปิดการแข่งขัน PYRC 2027", desc: "กล่าวเปิดงานอย่างเป็นทางการและชี้แจงกติกา" },
+    { time: "09:30 - 12:00", title: "การแข่งขันรอบคัดเลือกช่วงเช้า", desc: "เริ่มการแข่งขันเก็บคะแนนรอบคัดเลือก" },
+    { time: "12:00 - 13:00", title: "พักรับประทานอาหารกลางวัน", desc: "ปิดสนามแข่งขันชั่วคราว" },
+    { time: "13:00 - 16:30", title: "การแข่งขันรอบคัดเลือกช่วงบ่าย", desc: "แข่งขันคัดเลือกทีมเข้าสู่รอบชิงชนะเลิศ" }
+  ],
+  day2: [
+    { time: "08:30 - 09:00", title: "เปิดสนามซ้อมและเตรียมความพร้อม", desc: "ตรวจสอบความพร้อมของหุ่นยนต์ก่อนเริ่มแข่ง" },
+    { time: "09:00 - 12:00", title: "การแข่งขันรอบน็อกเอาต์ (Knockout)", desc: "แข่งขันแบบแพ้คัดออกเข้าสู่รอบรองชนะเลิศ" },
+    { time: "12:00 - 13:00", title: "พักรับประทานอาหารกลางวัน", desc: "ปิดสนามแข่งขันชั่วคราว" },
+    { time: "13:00 - 16:00", title: "การแข่งขันรอบชิงชนะเลิศ (Finals)", desc: "การแข่งขันคู่ชิงชนะเลิศทุกรายการบนเวทีกลาง" },
+    { time: "16:00 - 17:30", title: "พิธีมอบรางวัลและปิดการแข่งขัน", desc: "มอบถ้วยรางวัล เหรียญรางวัล และถ่ายภาพที่ระลึก" }
+  ]
+};
+
+let applicantsList = [
+  { category: "SUMO ROBOT (500g RC)", team: "Payap RoboTech", members: "ด.ช. กิตติพงศ์ ใจดี", coach: "อ.สมชาย รักเรียน", school: "โรงเรียนสาธิตมหาวิทยาลัยพายัพ" },
+  { category: "SOCCER 2V2 (Junior)", team: "Lanna Striker", members: "ด.ช. ธนกร, ด.ช. ภูริณัฐ", coach: "อ.วิภาดา สอนดี", school: "โรงเรียนยุพราชวิทยาลัย" }
+];
+
+document.addEventListener("DOMContentLoaded", () => {
+  initNavigation();
+  initLogoSecretClick();
+  initCountdown("2027-03-27T08:30:00");
+  renderCategories();
+  renderSchedule("day1");
+  populateFormSelects();
+  renderApplicantsTable(applicantsList);
+  initDriftingLeaves();
+  loadSavedAdminSettings();
+});
+
+function navigateTo(targetId) {
+  document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+  document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
+  const targetSection = document.getElementById(targetId);
+  if (targetSection) targetSection.classList.add("active");
+  const activeLink = document.querySelector(`.nav-link[data-target="${targetId}"]`);
+  if (activeLink) activeLink.classList.add("active");
+  document.getElementById("nav-menu").classList.remove("show");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initNavigation() {
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      navigateTo(link.getAttribute("data-target"));
+    });
+  });
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  if (menuBtn) menuBtn.addEventListener("click", () => document.getElementById("nav-menu").classList.toggle("show"));
+}
+
+function initLogoSecretClick() {
+  const logo = document.getElementById("brand-logo");
+  if (!logo) return;
+  let clickTimer = null;
+
+  logo.addEventListener("click", () => {
+    if (clickTimer === null) {
+      clickTimer = setTimeout(() => {
+        clickTimer = null;
+        navigateTo("home");
+      }, 260);
+    } else {
+      clearTimeout(clickTimer);
+      clickTimer = null;
+      if (localStorage.getItem("pyrc_admin_logged_in") === "true") {
+        openModal("admin-dashboard-modal");
+      } else {
+        openModal("admin-login-modal");
+      }
+    }
+  });
+}
+
+let countdownInterval;
+function initCountdown(targetDateStr) {
+  if (countdownInterval) clearInterval(countdownInterval);
+  const targetTime = new Date(targetDateStr).getTime();
+  if (isNaN(targetTime)) return;
+
+  function setFlipValue(cardId, newVal) {
+    const cardEl = document.getElementById(cardId);
+    if (!cardEl) return;
+
+    const topSpan = cardEl.querySelector(".flip-top span");
+    const bottomSpan = cardEl.querySelector(".flip-bottom span");
+    const frontSpan = cardEl.querySelector(".flip-leaf-front span");
+    const backSpan = cardEl.querySelector(".flip-leaf-back span");
+
+    const nextStr = String(Math.max(0, newVal)).padStart(2, "0");
+    const currStr = topSpan.textContent;
+
+    if (currStr !== nextStr) {
+      // ตั้งค่าเลขเก่าบนแผ่นพับหน้า และเลขใหม่บนครึ่งบนกับแผ่นพับหลัง
+      frontSpan.textContent = currStr;
+      backSpan.textContent = nextStr;
+      topSpan.textContent = nextStr;
+      bottomSpan.textContent = currStr;
+
+      cardEl.classList.remove("is-flipping");
+      void cardEl.offsetWidth;
+      cardEl.classList.add("is-flipping");
+
+      // เมื่อพับลงสุดแล้ว อัปเดตครึ่งล่างเป็นเลขใหม่ให้ตรงกัน
+      setTimeout(() => {
+        bottomSpan.textContent = nextStr;
+        cardEl.classList.remove("is-flipping");
+      }, 540);
+    }
+  }
+
+  function updateTimer() {
+    const diff = targetTime - new Date().getTime();
+    if (diff <= 0) {
+      ["flip-days", "flip-hours", "flip-mins", "flip-secs"].forEach(id => setFlipValue(id, 0));
+      return;
+    }
+    setFlipValue("flip-days", Math.floor(diff / 86400000));
+    setFlipValue("flip-hours", Math.floor((diff % 86400000) / 3600000));
+    setFlipValue("flip-mins", Math.floor((diff % 3600000) / 60000));
+    setFlipValue("flip-secs", Math.floor((diff % 60000) / 1000));
+  }
+
+  updateTimer();
+  countdownInterval = setInterval(updateTimer, 1000);
+}
+
+
+function renderCategories() {
+  const container = document.getElementById("categories").querySelector(".container");
+  let grid = container.querySelector(".categories-grid");
+  if (!grid) { grid = document.createElement("div"); grid.className = "categories-grid"; container.appendChild(grid); }
+  grid.innerHTML = COMPETITION_DATA.map((cat, idx) => `
+    <div class="category-card" onclick="openRuleModal(${idx})">
+      <div class="category-mascot">
+        <img src="${cat.img}" alt="${cat.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span style="display:none; font-size:4rem;">${cat.emoji}</span>
+      </div>
+      <h3>${cat.name}</h3>
+      <span class="category-badge">${cat.teamSize}</span>
+    </div>
+  `).join("");
+}
+
+function openRuleModal(index) {
+  const cat = COMPETITION_DATA[index];
+  const imgEl = document.getElementById("modal-rule-img");
+  imgEl.src = cat.img; imgEl.style.display = "inline-block";
+  imgEl.onerror = () => { imgEl.style.display = "none"; };
+  document.getElementById("modal-rule-title").textContent = cat.name;
+  document.getElementById("modal-rule-subtitle").textContent = cat.name;
+  document.getElementById("modal-rule-meta").textContent = `${cat.teamSize} • ` + cat.divisions.map(d => `${d.name}: ${d.fee.toLocaleString()} บ.`).join(" | ");
+  document.getElementById("modal-rule-details").innerHTML = `<p><strong>1. รูปแบบการแข่งขัน:</strong> ${cat.format}</p><p><strong>2. ขนาด:</strong> ${cat.size}</p><p><strong>3. การนับคะแนน:</strong> ${cat.scoring}</p>`;
+  openModal("rule-modal");
+}
+
+function renderSchedule(dayKey) {
+  const container = document.getElementById("schedule").querySelector(".container");
+  let listBox = document.getElementById("schedule-list-box");
+  if (!listBox) { listBox = document.createElement("div"); listBox.id = "schedule-list-box"; listBox.className = "glass-card"; container.appendChild(listBox); }
+  const items = SCHEDULE_DATA[dayKey] || [];
+  listBox.innerHTML = items.map(item => `
+    <div class="schedule-item"><div class="schedule-time">${item.time}</div><div class="schedule-detail"><h4>${item.title}</h4><p>${item.desc}</p></div></div>
+  `).join("");
+}
+
+function switchScheduleDay(dayKey, btn) {
+  document.querySelectorAll(".schedule-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderSchedule(dayKey);
+}
+
+function populateFormSelects() {
+  const selects = ["reg-category-select", "applicant-category-filter", "bracket-category-select", "admin-bracket-cat"];
+  COMPETITION_DATA.forEach(cat => {
+    selects.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML += `<option value="${id === 'applicant-category-filter' ? cat.name : cat.id}">${cat.name}</option>`;
+    });
+  });
+}
+
+function updateRegDivisions() {
+  const cat = COMPETITION_DATA.find(c => c.id === document.getElementById("reg-category-select").value);
+  const divSelect = document.getElementById("reg-division-select");
+  divSelect.innerHTML = '<option value="">- กรุณาเลือกรุ่น -</option>';
+  if (cat) cat.divisions.forEach(d => divSelect.innerHTML += `<option value="${d.name}" data-fee="${d.fee}">${d.name} (${d.fee.toLocaleString()} บาท)</option>`);
+  updateFeeDisplay();
+}
+
+function updateFeeDisplay() {
+  const divSelect = document.getElementById("reg-division-select");
+  const opt = divSelect.options[divSelect.selectedIndex];
+  const fee = opt ? opt.getAttribute("data-fee") : 0;
+  document.getElementById("total-fee-display").textContent = fee ? `${Number(fee).toLocaleString()} บาท` : "0 บาท";
+}
+
+function calculateAge(dobInput, targetAgeId) {
+  if (!dobInput.value) return;
+  const dob = new Date(dobInput.value), compDate = new Date("2027-03-27");
+  let age = compDate.getFullYear() - dob.getFullYear();
+  if (compDate.getMonth() < dob.getMonth() || (compDate.getMonth() === dob.getMonth() && compDate.getDate() < dob.getDate())) age--;
+  document.getElementById(targetAgeId).value = Math.max(0, age);
+}
+
+function toggleReceiptFields() {
+  document.getElementById("receipt-fields-container").classList.toggle("hidden", !document.getElementById("need-receipt-checkbox").checked);
+}
+
+function renderApplicantsTable(data) {
+  const tbody = document.getElementById("applicants-table-body");
+  if (!tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center">ยังไม่มีรายชื่อผู้สมัคร</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map((item, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${item.category}</td>
+      <td><strong>${item.team}</strong></td>
+      <td>${item.members}</td>
+      <td>${item.coach}</td>
+      <td>${item.school}</td>
+    </tr>
+  `).join("");
+}
+
+function filterApplicants() {
+  const cat = document.getElementById("applicant-category-filter").value;
+  const kw = document.getElementById("applicant-search-input").value.toLowerCase();
+  const filtered = applicantsList.filter(item =>
+    (cat === "ALL" || item.category.includes(cat)) &&
+    (item.team.toLowerCase().includes(kw) || item.school.toLowerCase().includes(kw) || item.coach.toLowerCase().includes(kw))
+  );
+  renderApplicantsTable(filtered);
+}
+
+function updateBracketDivisions() {
+  const cat = COMPETITION_DATA.find(c => c.id === document.getElementById("bracket-category-select").value);
+  const divSelect = document.getElementById("bracket-division-select");
+  divSelect.innerHTML = '<option value="">-- กรุณาเลือกรุ่น --</option>';
+  if (cat) cat.divisions.forEach(d => divSelect.innerHTML += `<option value="${d.name}">${d.name}</option>`);
+}
+
+function loadBracketEmbed() {
+  const cat = COMPETITION_DATA.find(c => c.id === document.getElementById("bracket-category-select").value);
+  const box = document.getElementById("results").querySelector(".placeholder-text").parentElement;
+  box.innerHTML = (cat && cat.bracketUrl)
+    ? `<iframe src="${cat.bracketUrl}" class="bracket-iframe"></iframe>`
+    : `<p class="placeholder-text">⏳ อยู่ระหว่างจัดสายการแข่งขันสำหรับรุ่นที่เลือก (อัปเดตเร็ว ๆ นี้)</p>`;
+}
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("hidden");
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.add("hidden");
+}
+
+function openThankYouModal() { openModal("thankyou-modal"); }
+
+function handleAdminLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById("admin-user").value.trim();
+  const pass = document.getElementById("admin-pass").value.trim();
+  if (user === "admin" && pass === "pyrc2027") {
+    localStorage.setItem("pyrc_admin_logged_in", "true");
+    closeModal("admin-login-modal");
+    openModal("admin-dashboard-modal");
+  } else {
+    alert("❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+  }
+}
+
+function handleAdminLogout() {
+  localStorage.removeItem("pyrc_admin_logged_in");
+  closeModal("admin-dashboard-modal");
+  alert("🔒 ออกจากระบบหลังบ้านเรียบร้อยแล้ว");
+}
+
+function switchAdminTab(panelId, btn) {
+  document.querySelectorAll(".admin-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(".admin-panel").forEach(p => p.classList.add("hidden"));
+  const target = document.getElementById(panelId);
+  if (target) target.classList.remove("hidden");
+}
+
+function previewAdminLogo(input, selector) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = document.querySelector(selector);
+      if (img) {
+        img.src = e.target.result;
+        img.style.display = "inline-block";
+        if (img.nextElementSibling) img.nextElementSibling.style.display = "none";
+      }
+      try {
+        localStorage.setItem("saved_logo_" + selector, e.target.result);
+      } catch (err) {
+        alert("⚠️ รูปโลโก้มีขนาดไฟล์ใหญ่เกินไป (แนะนำขนาดไม่เกิน 500KB)");
+      }
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function saveAdminSettings() {
+  try {
+    const status = document.getElementById("admin-reg-status")?.value || "OPEN";
+    const target = document.getElementById("admin-countdown-target")?.value || "";
+    const regDate = document.getElementById("admin-reg-date-input")?.value.trim() || "";
+    const announce = document.getElementById("admin-announcement-input")?.value.trim() || "";
+    const homeTitle = document.getElementById("admin-home-title-input")?.value.trim() || "";
+    const homeDesc = document.getElementById("admin-home-desc-input")?.value.trim() || "";
+
+    if (target) {
+      const cleanTarget = target.length === 16 ? target + ":00" : target;
+      initCountdown(cleanTarget);
+    }
+
+    const regTextSpan = document.getElementById("reg-date-text");
+    if (regTextSpan && regDate) regTextSpan.textContent = regDate;
+
+    const bar = document.getElementById("announcement-bar");
+    const barText = document.getElementById("announcement-text");
+    if (bar && barText) {
+      if (announce) {
+        barText.textContent = "📢 | " + announce;
+        bar.classList.remove("hidden");
+      } else {
+        bar.classList.add("hidden");
+      }
+    }
+
+    if (homeTitle && document.getElementById("home-about-title")) {
+      document.getElementById("home-about-title").textContent = homeTitle;
+    }
+    if (homeDesc && document.getElementById("home-about-desc")) {
+      document.getElementById("home-about-desc").innerHTML = homeDesc.replace(/\n/g, "<br>");
+    }
+
+    const closedBox = document.getElementById("registration-closed-box");
+    if (closedBox) closedBox.classList.toggle("hidden", status === "OPEN");
+
+    localStorage.setItem("pyrc_admin_settings", JSON.stringify({
+      status, target, regDate, announce, homeTitle, homeDesc
+    }));
+
+    alert("✅ บันทึกการตั้งค่าสำเร็จ! (รีเฟรชหน้าเว็บค่าจะยังอยู่ทั้งหมด)");
+  } catch (err) {
+    alert("❌ เกิดข้อผิดพลาดในการบันทึก: " + err.message);
+  }
+}
+
+function loadSavedAdminSettings() {
+  try {
+    const raw = localStorage.getItem("pyrc_admin_settings");
+    if (!raw) return;
+    const data = JSON.parse(raw);
+
+    if (data.status && document.getElementById("admin-reg-status")) {
+      document.getElementById("admin-reg-status").value = data.status;
+      const closedBox = document.getElementById("registration-closed-box");
+      if (closedBox) closedBox.classList.toggle("hidden", data.status === "OPEN");
+    }
+
+    if (data.target && document.getElementById("admin-countdown-target")) {
+      document.getElementById("admin-countdown-target").value = data.target;
+      const cleanTarget = data.target.length === 16 ? data.target + ":00" : data.target;
+      initCountdown(cleanTarget);
+    }
+
+    if (data.regDate) {
+      if (document.getElementById("admin-reg-date-input")) document.getElementById("admin-reg-date-input").value = data.regDate;
+      if (document.getElementById("reg-date-text")) document.getElementById("reg-date-text").textContent = data.regDate;
+    }
+
+    const bar = document.getElementById("announcement-bar");
+    const barText = document.getElementById("announcement-text");
+    if (bar && barText && data.announce !== undefined) {
+      if (document.getElementById("admin-announcement-input")) document.getElementById("admin-announcement-input").value = data.announce;
+      if (data.announce) {
+        barText.textContent = "📢 | " + data.announce;
+        bar.classList.remove("hidden");
+      } else {
+        bar.classList.add("hidden");
+      }
+    }
+
+    if (data.homeTitle) {
+      if (document.getElementById("admin-home-title-input")) document.getElementById("admin-home-title-input").value = data.homeTitle;
+      if (document.getElementById("home-about-title")) document.getElementById("home-about-title").textContent = data.homeTitle;
+    }
+
+    if (data.homeDesc) {
+      if (document.getElementById("admin-home-desc-input")) document.getElementById("admin-home-desc-input").value = data.homeDesc;
+      if (document.getElementById("home-about-desc")) document.getElementById("home-about-desc").innerHTML = data.homeDesc.replace(/\n/g, "<br>");
+    }
+
+    [".hero-logo-img", "#brand-logo img"].forEach(sel => {
+      const savedImg = localStorage.getItem("saved_logo_" + sel);
+      if (savedImg) {
+        const img = document.querySelector(sel);
+        if (img) {
+          img.src = savedImg;
+          img.style.display = "inline-block";
+          if (img.nextElementSibling) img.nextElementSibling.style.display = "none";
+        }
+      }
+    });
+  } catch (e) {
+    console.error("Load settings error:", e);
+  }
+}
+
+function saveAdminBracket() {
+  const cat = COMPETITION_DATA.find(c => c.id === document.getElementById("admin-bracket-cat").value);
+  if (cat) {
+    cat.bracketUrl = document.getElementById("admin-bracket-url").value.trim();
+    alert(`✅ อัปเดตสายการแข่งขัน ${cat.name} เรียบร้อยแล้ว`);
+  }
+}
+
+function initDriftingLeaves() {
+  const container = document.getElementById("falling-leaves-container");
+  if (!container) return;
+  function spawnLeaf() {
+    const leaf = document.createElement("div");
+    leaf.className = "drifting-leaf";
+    const size = Math.random() * 8 + 8;
+    const duration = Math.random() * 4 + 8;
+    leaf.style.width = `${size}px`;
+    leaf.style.height = `${size * 0.55}px`;
+    leaf.style.top = `${Math.random() * 25 - 5}%`;
+    leaf.style.left = `${Math.random() * 12 - 4}%`;
+    leaf.style.animationDuration = `${duration}s`;
+    container.appendChild(leaf);
+    setTimeout(() => leaf.remove(), duration * 1000);
+    setTimeout(spawnLeaf, Math.random() * 2500 + 2000);
+  }
+  spawnLeaf();
+  setTimeout(spawnLeaf, 1500);
+}
