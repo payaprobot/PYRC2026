@@ -1690,3 +1690,92 @@ input, textarea, select {
   0% { transform: rotateX(90deg); }
   100% { transform: rotateX(0deg); }
 }
+
+/* =========================================================
+   จัดวางข้อความข้างโลโก้ PYRC 2027 (HERO LOGO + TITLE SIDE-BY-SIDE)
+========================================================= */
+.hero-grid {
+  grid-template-columns: 1.45fr 1fr !important;
+  gap: 35px !important;
+}
+
+.hero-emblem-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: left;
+}
+
+.hero-logo-img {
+  max-height: 270px !important;
+  flex-shrink: 0;
+}
+
+/* เส้นคั่นแนวตั้งสี Light Cyan ข้างโลโก้ */
+.hero-divider {
+  width: 3px;
+  height: 210px;
+  background: linear-gradient(180deg, transparent 0%, #39C6F4 25%, #39C6F4 75%, transparent 100%);
+  box-shadow: 0 0 12px rgba(57, 198, 244, 0.7);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.hero-title-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero-main-title {
+  font-size: 2.65rem;
+  font-weight: 800;
+  line-height: 1.08;
+  color: #EDF3F7;
+  text-shadow: 0 4px 15px rgba(0, 68, 125, 0.85);
+  margin-bottom: 10px;
+}
+
+.hero-sub-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #39C6F4; /* Light Cyan */
+  letter-spacing: 2px;
+}
+
+.hero-accent-line {
+  width: 48px;
+  height: 3px;
+  background: #39C6F4;
+  margin: 12px 0;
+  border-radius: 2px;
+  box-shadow: 0 0 8px #39C6F4;
+}
+
+.hero-location-tag {
+  font-size: 0.85rem;
+  color: #B8C5CF; /* Silver */
+  letter-spacing: 1.5px;
+}
+
+/* ปรับให้เรียงแนวตั้งสวยงามเวลาเปิดบนมือถือ */
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .hero-emblem-box {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  .hero-divider {
+    width: 140px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #39C6F4, transparent);
+  }
+  .hero-accent-line {
+    margin: 12px auto;
+  }
+}
