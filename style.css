@@ -2470,3 +2470,231 @@ body.is-admin-mode {
     gap: 30px !important;
   }
 }
+
+/* =========================================================
+   ปรับหน้า CATEGORIES ให้มีแถบขาวรองรับการ์ดเหมือนต้นแบบ + ขยายรูปมาสคอต
+========================================================= */
+#categories {
+  padding-bottom: 0 !important;
+}
+
+/* สร้างแถบพื้นหลังสีขาวอมฟ้าอ่อนพาดเต็มความกว้างรองรับการ์ดทั้งหมด */
+#categories .categories-grid {
+  max-width: 100% !important;
+  width: 100vw !important;
+  margin-left: calc(-50vw + 50%) !important; /* ดึงขยายเต็มขอบจอซ้าย-ขวา */
+  background: linear-gradient(180deg, rgba(237, 243, 247, 0.94) 0%, rgba(255, 255, 255, 0.97) 100%) !important;
+  padding: 45px max(24px, calc((100vw - 1200px) / 2)) 60px !important;
+  border-top: 3px solid #39C6F4 !important;
+  box-shadow: 0 -10px 30px rgba(0, 24, 46, 0.35) !important;
+}
+
+.category-card {
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 6px 18px rgba(0, 68, 125, 0.08) !important;
+}
+
+.cat-card-top {
+  height: 195px !important;
+  padding: 10px !important;
+}
+
+/* ขยายรูปมาสคอตให้ใหญ่เต็มตาสมส่วน */
+.cat-card-top img {
+  max-width: 175px !important;
+  max-height: 175px !important;
+}
+
+.cat-card-top span {
+  font-size: 5.2rem !important;
+}
+
+/* จัดให้ชื่อรายการอยู่บรรทัดเดียวสวยงามไม่ตกบรรทัด */
+.cat-name-text {
+  font-size: 0.92rem !important;
+}
+
+/* =========================================================
+   หน้า ABOUT โฉมใหม่ (แบนเนอร์ดอยสุเทพ + แถบขาว 2 คอลัมน์)
+========================================================= */
+.about-hero-banner {
+  position: relative;
+  width: 100%;
+  min-height: 280px;
+  background: url('assets/bg-about-banner.jpg') center 45%/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 50px 20px;
+  border-bottom: 3px solid #39C6F4;
+}
+
+.about-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2, 24, 46, 0.52) 0%, rgba(2, 24, 46, 0.72) 100%);
+}
+
+.about-banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 960px;
+}
+
+.about-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: #39C6F4;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 3.5px;
+  margin-bottom: 10px;
+}
+
+.about-kicker::before,
+.about-kicker::after {
+  content: '';
+  width: 32px;
+  height: 2px;
+  background: #39C6F4;
+  box-shadow: 0 0 8px #39C6F4;
+}
+
+.about-banner-title {
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 900;
+  color: #EDF3F7;
+  letter-spacing: 2px;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+  margin-bottom: 8px;
+}
+
+.about-banner-sub {
+  font-size: clamp(0.95rem, 2vw, 1.2rem);
+  color: #B8C5CF;
+  letter-spacing: 4px;
+  font-weight: 600;
+}
+
+/* ส่วนล่างสีขาวเต็มความกว้าง */
+.about-white-section {
+  width: 100%;
+  background: linear-gradient(180deg, #EDF3F7 0%, #FFFFFF 35%, #EDF3F7 100%);
+  color: #02182e;
+  padding: 55px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.about-two-col-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 45px;
+  align-items: center;
+}
+
+.about-section-heading {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #02182e;
+  margin-bottom: 18px;
+}
+
+.about-body-p {
+  font-size: 1.02rem;
+  color: #1e293b;
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+/* การ์ดสีน้ำเงินเข้มด้านขวา (ข้อมูลการแข่งขัน) */
+.about-right-card {
+  background: linear-gradient(145deg, #031b34 0%, #003563 100%);
+  border: 1px solid rgba(57, 198, 244, 0.45);
+  border-radius: 20px;
+  padding: 32px 28px;
+  color: #EDF3F7;
+  box-shadow: 0 16px 38px rgba(2, 24, 46, 0.28);
+}
+
+.about-card-heading {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #EDF3F7;
+  margin-bottom: 22px;
+}
+
+.about-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.about-icon-box {
+  width: 44px;
+  height: 44px;
+  background: rgba(57, 198, 244, 0.14);
+  border: 1px solid rgba(57, 198, 244, 0.45);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.about-detail-text {
+  display: flex;
+  flex-direction: column;
+  padding-left: 14px;
+  border-left: 1.5px solid rgba(115, 136, 153, 0.45);
+}
+
+.about-date-large {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #EDF3F7;
+}
+
+.about-detail-text strong {
+  font-size: 1.05rem;
+  color: #EDF3F7;
+}
+
+.about-detail-text span {
+  font-size: 0.92rem;
+  color: #B8C5CF;
+}
+
+.btn-google-maps {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 22px;
+  padding: 13px 20px;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #006DAA, #00A6E0);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  border: 1px solid #39C6F4;
+  box-shadow: 0 4px 18px rgba(0, 166, 224, 0.4);
+  transition: 0.25s;
+}
+
+.btn-google-maps:hover {
+  background: linear-gradient(90deg, #00A6E0, #39C6F4);
+  color: #02182e;
+  box-shadow: 0 6px 24px rgba(57, 198, 244, 0.7);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 900px) {
+  .about-two-col-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}

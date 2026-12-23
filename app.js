@@ -2481,3 +2481,52 @@ renderApplicantsTable = function (data) {
     `;
   }).join("");
 };
+
+// ปรับป้ายประเภทการแข่งขันหน้าการ์ดให้สั้นกระชับเหลือแค่ "ประเภททีม" หรือ "ประเภทเดี่ยว"
+const _compactRenderCategories = renderCategories;
+renderCategories = function () {
+  _compactRenderCategories();
+  document.querySelectorAll(".cat-team-info").forEach(el => {
+    const txt = el.textContent || "";
+    if (txt.includes("เดี่ยว") && !txt.includes("ทีม")) {
+      el.textContent = "👤 ประเภทเดี่ยว";
+    } else {
+      el.textContent = "👥 ประเภททีม";
+    }
+  });
+};
+renderCategories();
+
+// เปิดสิทธิ์แก้ไขสดให้กับข้อความในหน้า ABOUT โฉมใหม่
+const _aboutLiveEditSelectors = [
+  ".about-banner-title", ".about-banner-sub",
+  ".about-section-heading", ".about-body-p",
+  ".about-card-heading", ".about-date-large", ".about-detail-text strong", ".about-detail-text span"
+];
+
+const _prevEnableAdminAbout = enableAdminLiveMode;
+enableAdminLiveMode = function () {
+  _prevEnableAdminAbout();
+  _aboutLiveEditSelectors.forEach((sel, i) => {
+    document.querySelectorAll(sel).forEach((el, j) => {
+      el.setAttribute("contenteditable", "true");
+      el.setAttribute("data-editable", `about_v2_${i}_${j}`);
+    });
+  });
+};
+
+const _prevApplyAboutTexts = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _prevApplyAboutTexts(data);
+  if (data && data.liveTexts) {
+    try {
+      const texts = typeof data.liveTexts === "string" ? JSON.parse(data.liveTexts) : data.liveTexts;
+      _aboutLiveEditSelectors.forEach((sel, i) => {
+        document.querySelectorAll(sel).forEach((el, j) => {
+          const key = `about_v2_${i}_${j}`;
+          if (texts[key] !== undefined) el.innerHTML = texts[key];
+        });
+      });
+    } catch (e) {}
+  }
+};
