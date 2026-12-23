@@ -2762,3 +2762,53 @@ body.is-admin-mode .about-icon-box::after {
   border-radius: 50%;
   padding: 1px 3px;
 }
+
+/* =========================================================
+   แบนเนอร์ส่วนบนแบบเปลี่ยนภาพได้ (ABOUT & CATEGORIES) + จัดระยะ FOOTER
+========================================================= */
+.about-hero-banner {
+  background: #02182e !important; /* ใช้ภาพจาก <img> ด้านในแทนเพื่อให้แอดมินเปลี่ยนภาพได้ */
+  overflow: hidden;
+}
+
+.hero-banner-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  z-index: 0;
+}
+
+.btn-change-banner {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 10;
+  background: rgba(0, 68, 125, 0.92);
+  color: #39C6F4;
+  border: 1.5px solid #39C6F4;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+  transition: 0.2s;
+}
+
+.btn-change-banner:hover {
+  background: #39C6F4;
+  color: #02182e;
+}
+
+/* ดึงแถบขาวของการ์ดกติกาให้ต่อสนิทกับแบนเนอร์ด้านบน */
+#categories .categories-grid {
+  border-top: none !important;
+}
+
+/* จัดระยะ Footer ให้ไม่ชิดขอบจอเกินไป */
+.footer {
+  padding: 35px 30px !important;
+}

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -222,15 +222,20 @@
          2. หน้าข้อมูลงาน (ABOUT — แบนเนอร์ดอยสุเทพ + แถบขาว 2 คอลัมน์)
     =========================================== -->
     <section id="about" class="page-section" style="padding-top: 0;">
-      <!-- ส่วนบน: แบนเนอร์ภาพดอยสุเทพเต็มความกว้าง -->
+      <!-- ส่วนบน: แบนเนอร์ภาพดอยสุเทพเต็มความกว้าง (แอดมินเปลี่ยนภาพได้) -->
       <div class="about-hero-banner">
+        <img id="img-banner-about" class="hero-banner-bg-img" src="assets/bg-about-banner.jpg" alt="About Banner">
         <div class="about-banner-overlay"></div>
+        <label class="admin-only-ctrl btn-change-banner" title="เปลี่ยนภาพแบนเนอร์หน้า ABOUT">
+          + เปลี่ยนภาพแบนเนอร์ <input type="file" accept="image/*" hidden onchange="changeSectionBanner(this, 'bannerAbout', 'img-banner-about')">
+        </label>
         <div class="about-banner-content">
           <div class="about-kicker orbitron-text">ABOUT THE EVENT</div>
           <h1 class="orbitron-title about-banner-title">PAYAP ROBOT CONTEST</h1>
           <p class="orbitron-text about-banner-sub">NORTH THAILAND CHAMPIONSHIP 2027</p>
         </div>
       </div>
+
 
       <!-- ส่วนล่าง: แถบพื้นหลังสีขาวเต็มความกว้าง แบ่ง 2 ฝั่ง -->
       <div class="about-white-section">
@@ -324,17 +329,28 @@
     </section>
 
 
-        <!-- ==========================================
-         3. หน้ากติกาการแข่งขัน (CATEGORIES / RULES)
+            <!-- ==========================================
+         3. หน้ากติกาการแข่งขัน (CATEGORIES — แบนเนอร์เต็มจอ + การ์ด 2 โทน)
     =========================================== -->
-    <section id="categories" class="page-section">
-      <div class="container">
-        <div class="section-header text-center">
-          <h2 class="orbitron-title">COMPETITION RULES</h2>
-          <p class="section-subtitle orbitron-text">FOR EACH CATEGORY</p>
+    <section id="categories" class="page-section" style="padding-top: 0;">
+      <!-- แบนเนอร์ส่วนบนเต็มความกว้าง (แอดมินเปลี่ยนภาพและแก้ข้อความได้) -->
+      <div class="about-hero-banner">
+        <img id="img-banner-categories" class="hero-banner-bg-img" src="assets/bg-about-banner.jpg" alt="Categories Banner">
+        <div class="about-banner-overlay"></div>
+        <label class="admin-only-ctrl btn-change-banner" title="เปลี่ยนภาพแบนเนอร์หน้ากติกา">
+          + เปลี่ยนภาพแบนเนอร์ <input type="file" accept="image/*" hidden onchange="changeSectionBanner(this, 'bannerCategories', 'img-banner-categories')">
+        </label>
+        <div class="about-banner-content">
+          <div class="about-kicker orbitron-text">RULEBOOK & DIVISIONS</div>
+          <h1 class="orbitron-title cat-banner-title">COMPETITION RULES</h1>
+          <p class="orbitron-text cat-banner-sub">FOR EACH CATEGORY</p>
         </div>
       </div>
+
+      <div class="container">
+      </div>
     </section>
+
 
     <!-- ==========================================
          4. หน้ากำหนดการ (SCHEDULE)
@@ -1050,7 +1066,7 @@
   </div>
 
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>
 

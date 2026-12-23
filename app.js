@@ -1,13 +1,13 @@
 const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyLBQG-RZr_S3sctVa8cG8uY2eYvV_SPSJqZSmQUpfyxE9vlEucms9UgplSA-hNI1zR/exec";
 
 const COMPETITION_DATA = [
-  { id: "travel", name: "ROBOT TRAVEL CHIANG MAI", emoji: "🤖", img: "assets/bot-travel.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 1200 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 1500 }], format: "หุ่นยนต์อัตโนมัติปฏิบัติภารกิจท่องเที่ยวและขนส่งตามจุดสำคัญในจังหวัดเชียงใหม่", size: "ไม่เกิน 25 x 25 x 25 ซม. น้ำหนักไม่เกิน 1,500 กรัม", scoring: "นับคะแนนจากการทำภารกิจสำเร็จและเวลาที่ใช้น้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
-  { id: "soccer", name: "SOCCER 2V2", emoji: "⚽", img: "assets/bot-soccer.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior (ไม่เกิน 12 ปี)", fee: 1500 }, { name: "รุ่น Open (ไม่จำกัดอายุ)", fee: 1800 }], format: "แข่งขันฟุตบอลหุ่นยนต์บังคับมือประเภททีม 2 ต่อ 2 ครึ่งละ 3 นาที", size: "เส้นผ่านศูนย์กลางไม่เกิน 22 ซม. น้ำหนักไม่เกิน 1,000 กรัม", scoring: "ทีมที่ทำประตูได้มากกว่าเมื่อหมดเวลาจะเป็นฝ่ายชนะ", pdfUrl: "#", bracketUrl: "" },
-  { id: "sumo", name: "SUMO ROBOT", emoji: "🥋", img: "assets/bot-sumo.png", teamSize: "เดี่ยว หรือ ทีมไม่เกิน 2 คน", divisions: [{ name: "500g RC Sumo", fee: 900 }, { name: "1,000g RC Sumo", fee: 900 }, { name: "1,000g Auto Sumo", fee: 1000 }], format: "ดันหุ่นยนต์คู่ต่อสู้ให้ออกนอกเวทีโดเฮียว ชนะ 2 ใน 3 ยก", size: "ฐานไม่เกิน 15x15 ซม. (500g) และ 20x20 ซม. (1,000g)", scoring: "ได้ 1 แต้มเมื่อดันคู่ต่อสู้ออกนอกเส้นขาว", pdfUrl: "#", bracketUrl: "" },
-  { id: "linetracing", name: "LINE TRACING", emoji: "🛤️", img: "assets/bot-linetracing.png", teamSize: "ประเภทเดี่ยว (1 คน)", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 900 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 900 }], format: "หุ่นยนต์อัตโนมัติวิ่งตามเส้นทางวิบากสู่เส้นชัยให้เร็วที่สุด", size: "ไม่เกิน 20 x 25 ซม. ไม่จำกัดความสูง", scoring: "ตัดสินจากเวลาที่วิ่งเข้าเส้นชัยน้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
-  { id: "ringmaster", name: "RINGMASTER", emoji: "⭕", img: "assets/bot-ringmaster.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior", fee: 1500 }, { name: "รุ่น Advanced", fee: 1800 }], format: "บังคับหุ่นยนต์คีบและวางห่วงลงบนเสาคะแนนภายใน 3 นาที", size: "เริ่มต้นไม่เกิน 25 x 25 x 25 ซม.", scoring: "นับคะแนนตามจำนวนห่วงและระดับความสูงของเสา", pdfUrl: "#", bracketUrl: "" },
-  { id: "ros", name: "ROS CHALLENGE", emoji: "⚙️", img: "assets/bot-ros.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่นมัธยมปลาย / อาชีวะ / อุดมศึกษา", fee: 1800 }], format: "พัฒนาระบบหุ่นยนต์อัตโนมัติด้วย ROS เพื่อสร้างแผนที่และนำทาง", size: "ไม่เกิน 40 x 40 x 50 ซม.", scoring: "ความแม่นยำของการสร้างแผนที่และการหลบหลีกสิ่งกีดขวาง", pdfUrl: "#", bracketUrl: "" },
-  { id: "aiselfdriving", name: "AI SELF DRIVING CAR", emoji: "🚗", img: "assets/bot-aicar.png", teamSize: "ทีมละ 2 คน", divisions: [{ name: "รุ่น Open (อายุ 13–22 ปี)", fee: 1800 }], format: "รถยนต์ไร้คนขับประมวลผลภาพด้วย AI ตรวจจับเลนถนนและป้ายจราจร", size: "ฐานล้อมาตรฐาน 1/10 หรือ 1/16", scoring: "ความถูกต้องตามกฎจราจรและความเร็วเข้าเส้นชัย", pdfUrl: "#", bracketUrl: "" }
+  { id: "travel", name: "ROBOT TRAVEL CHIANG MAI", emoji: "🤖", img: "assets/bot-travel.png", teamSize: "ประเภททีม ทีมละ 2 คน", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 1200 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 1500 }], format: "หุ่นยนต์อัตโนมัติปฏิบัติภารกิจท่องเที่ยวและขนส่งตามจุดสำคัญในจังหวัดเชียงใหม่", size: "ไม่เกิน 25 x 25 x 25 ซม. น้ำหนักไม่เกิน 1,500 กรัม", scoring: "นับคะแนนจากการทำภารกิจสำเร็จและเวลาที่ใช้น้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
+  { id: "soccer", name: "SOCCER 2V2", emoji: "⚽", img: "assets/bot-soccer.png", teamSize: "ประเภททีม ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior (ไม่เกิน 12 ปี)", fee: 1500 }, { name: "รุ่น Open (ไม่จำกัดอายุ)", fee: 1800 }], format: "แข่งขันฟุตบอลหุ่นยนต์บังคับมือประเภททีม 2 ต่อ 2 ครึ่งละ 3 นาที", size: "เส้นผ่านศูนย์กลางไม่เกิน 22 ซม. น้ำหนักไม่เกิน 1,000 กรัม", scoring: "ทีมที่ทำประตูได้มากกว่าเมื่อหมดเวลาจะเป็นฝ่ายชนะ", pdfUrl: "#", bracketUrl: "" },
+  { id: "sumo", name: "SUMO ROBOT", emoji: "🥋", img: "assets/bot-sumo.png", teamSize: "ประเภทเดี่ยว", divisions: [{ name: "500g RC Sumo", fee: 900 }, { name: "1,000g RC Sumo", fee: 900 }, { name: "1,000g Auto Sumo", fee: 1000 }], format: "ดันหุ่นยนต์คู่ต่อสู้ให้ออกนอกเวทีโดเฮียว ชนะ 2 ใน 3 ยก", size: "ฐานไม่เกิน 15x15 ซม. (500g) และ 20x20 ซม. (1,000g)", scoring: "ได้ 1 แต้มเมื่อดันคู่ต่อสู้ออกนอกเส้นขาว", pdfUrl: "#", bracketUrl: "" },
+  { id: "linetracing", name: "LINE TRACING", emoji: "🛤️", img: "assets/bot-linetracing.png", teamSize: "ประเภทเดี่ยว", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 900 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 900 }], format: "หุ่นยนต์อัตโนมัติวิ่งตามเส้นทางวิบากสู่เส้นชัยให้เร็วที่สุด", size: "ไม่เกิน 20 x 25 ซม. ไม่จำกัดความสูง", scoring: "ตัดสินจากเวลาที่วิ่งเข้าเส้นชัยน้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
+  { id: "ringmaster", name: "RINGMASTER", emoji: "⭕", img: "assets/bot-ringmaster.png", teamSize: "ประเภททีม ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior", fee: 1500 }, { name: "รุ่น Advanced", fee: 1800 }], format: "บังคับหุ่นยนต์คีบและวางห่วงลงบนเสาคะแนนภายใน 3 นาที", size: "เริ่มต้นไม่เกิน 25 x 25 x 25 ซม.", scoring: "นับคะแนนตามจำนวนห่วงและระดับความสูงของเสา", pdfUrl: "#", bracketUrl: "" },
+  { id: "ros", name: "ROS CHALLENGE", emoji: "⚙️", img: "assets/bot-ros.png", teamSize: "ประเภททีม ทีมละ 2-4 คน", divisions: [{ name: "รุ่นมัธยมปลาย / อาชีวะ / อุดมศึกษา", fee: 1800 }], format: "พัฒนาระบบหุ่นยนต์อัตโนมัติด้วย ROS เพื่อสร้างแผนที่และนำทาง", size: "ไม่เกิน 40 x 40 x 50 ซม.", scoring: "ความแม่นยำของการสร้างแผนที่และการหลบหลีกสิ่งกีดขวาง", pdfUrl: "#", bracketUrl: "" },
+  { id: "aiselfdriving", name: "AI SELF DRIVING CAR", emoji: "🚗", img: "assets/bot-aicar.png", teamSize: "ประเภททีม ทีมละ 2 คน", divisions: [{ name: "รุ่น Open (อายุ 13–22 ปี)", fee: 1800 }], format: "รถยนต์ไร้คนขับประมวลผลภาพด้วย AI ตรวจจับเลนถนนและป้ายจราจร", size: "ฐานล้อมาตรฐาน 1/10 หรือ 1/16", scoring: "ความถูกต้องตามกฎจราจรและความเร็วเข้าเส้นชัย", pdfUrl: "#", bracketUrl: "" }
 ];
 
 const SCHEDULE_DATA = {
@@ -1673,13 +1673,13 @@ disableAdminLiveMode = function () {
 
 // กำหนดจำนวนผู้เข้าแข่งขันและรหัส Prefix เริ่มต้นของทั้ง 7 รายการ
 const CATEGORY_RULES_CONFIG = {
-  travel:        { prefix: "TRVL", min: 2, max: 2, label: "บังคับทีมละ 2 คน" },
-  soccer:        { prefix: "SC2V", min: 2, max: 2, label: "บังคับทีมละ 2 คน" },
-  sumo:          { prefix: "SUMO", min: 1, max: 1, label: "บังคับประเภทเดี่ยว 1 คน" },
-  linetracing:   { prefix: "LINE", min: 1, max: 1, label: "บังคับประเภทเดี่ยว 1 คน" },
-  ringmaster:    { prefix: "RING", min: 2, max: 2, label: "บังคับทีมละ 2 คน" },
-  ros:           { prefix: "ROS",  min: 1, max: 3, label: "1 - 3 คน (ยังไม่ฟิกจำนวนตายตัว)" },
-  aiselfdriving: { prefix: "AIDC", min: 1, max: 3, label: "1 - 3 คน (ยังไม่ฟิกจำนวนตายตัว)" }
+  travel:        { prefix: "TRVL", min: 2, max: 2, label: "ประเภททีม ทีมละ 2 คน" },
+  soccer:        { prefix: "SC2V", min: 2, max: 2, label: "ประเภททีม ทีมละ 2 คน" },
+  sumo:          { prefix: "SUMO", min: 1, max: 1, label: "ประเภทเดี่ยว" },
+  linetracing:   { prefix: "LINE", min: 1, max: 1, label: "ประเภทเดี่ยว" },
+  ringmaster:    { prefix: "RING", min: 2, max: 2, label: "ประเภททีม ทีมละ 2 คน" },
+  ros:           { prefix: "ROS",  min: 1, max: 3, label: "ประเภททีม ทีมละ 2-4 คน" },
+  aiselfdriving: { prefix: "AIDC", min: 1, max: 3, label: "ประเภทเดี่ยว" }
 };
 
 let CUSTOM_PREFIXES = {};
@@ -2626,5 +2626,111 @@ applySettingsToUI = function (data) {
       CUSTOM_ICONS_DATA = typeof data.customIcons === "string" ? JSON.parse(data.customIcons) : data.customIcons;
       Object.keys(CUSTOM_ICONS_DATA).forEach(k => applyCustomIconToDOM(k, CUSTOM_ICONS_DATA[k]));
     } catch (e) { console.error(e); }
+  }
+};
+
+// =========================================================
+// เปิดสิทธิ์แก้ไขสดให้ Footer + แบนเนอร์กติกา + เปลี่ยนภาพแบนเนอร์ + QR LINE
+// =========================================================
+let CUSTOM_BANNERS_DATA = {};
+
+// 1. ฟังก์ชันเปลี่ยนภาพแบนเนอร์ส่วนบนของหน้า ABOUT และ CATEGORIES
+async function changeSectionBanner(input, bannerKey, imgElementId) {
+  if (!input.files || !input.files[0]) return;
+  try {
+    // ย่อภาพแนวยาวให้กว้างสูงสุด 1100px คุณภาพกำลังดีไม่เกินลิมิต Google Sheets
+    const embeddedUrl = await createEmbeddableLogo(input.files[0], 1100);
+    CUSTOM_BANNERS_DATA[bannerKey] = embeddedUrl;
+    const imgEl = document.getElementById(imgElementId);
+    if (imgEl) imgEl.src = embeddedUrl;
+    await saveAllLiveChanges(true);
+    alert("✅ เปลี่ยนภาพแบนเนอร์และซิงก์เรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เปลี่ยนภาพแบนเนอร์ไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+}
+
+// 2. แทรกปุ่มเปลี่ยนรูป QR Code LINE OpenChat ในหน้าต่างขอบคุณ (เมื่ออยู่ในโหมดแอดมิน)
+function injectLineQrUploadBtn() {
+  const tyModal = document.querySelector("#thankyou-modal .modal-content");
+  if (!tyModal || document.getElementById("btn-edit-line-qr")) return;
+  const qrBox = tyModal.querySelector(".qr-image-box");
+  if (qrBox) {
+    qrBox.insertAdjacentHTML("afterend", `
+      <div id="btn-edit-line-qr" class="admin-only-ctrl" style="margin-top:10px; justify-content:center;">
+        <label class="btn-change-img-overlay" style="cursor:pointer;">
+          📷 เปลี่ยนรูป QR LINE OpenChat <input type="file" accept="image/*" hidden onchange="changeSectionBanner(this, 'qrLineImg', 'img-qr-line')">
+        </label>
+      </div>
+    `);
+    const img = qrBox.querySelector("img");
+    if (img) img.id = "img-qr-line";
+  }
+}
+
+// 3. รวมข้อความใน Footer, แบนเนอร์กติกา และหน้าต่าง LINE เข้าโหมดแก้ไขสด
+const _extraEditableSelectors = [
+  ".cat-banner-title", ".cat-banner-sub",
+  ".footer-brand h4", ".footer-brand p",
+  ".footer-line-box p", "#thankyou-modal h3", "#thankyou-modal p"
+];
+
+const _prevEnableFooterBanner = enableAdminLiveMode;
+enableAdminLiveMode = function () {
+  _prevEnableFooterBanner();
+  injectLineQrUploadBtn();
+  _extraEditableSelectors.forEach((sel, i) => {
+    document.querySelectorAll(sel).forEach((el, j) => {
+      el.setAttribute("contenteditable", "true");
+      el.setAttribute("data-editable", `extra_v3_${i}_${j}`);
+    });
+  });
+};
+
+const _prevSaveFooterBanner = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.customBanners = JSON.stringify(CUSTOM_BANNERS_DATA);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+  await _prevSaveFooterBanner(silent);
+};
+
+const _prevApplyFooterBanner = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _prevApplyFooterBanner(data);
+  if (!data) return;
+
+  if (data.liveTexts) {
+    try {
+      const texts = typeof data.liveTexts === "string" ? JSON.parse(data.liveTexts) : data.liveTexts;
+      _extraEditableSelectors.forEach((sel, i) => {
+        document.querySelectorAll(sel).forEach((el, j) => {
+          const key = `extra_v3_${i}_${j}`;
+          if (texts[key] !== undefined) el.innerHTML = texts[key];
+        });
+      });
+    } catch (e) {}
+  }
+
+  if (data.customBanners) {
+    try {
+      CUSTOM_BANNERS_DATA = typeof data.customBanners === "string" ? JSON.parse(data.customBanners) : data.customBanners;
+      if (CUSTOM_BANNERS_DATA.bannerAbout && document.getElementById("img-banner-about")) {
+        document.getElementById("img-banner-about").src = CUSTOM_BANNERS_DATA.bannerAbout;
+      }
+      if (CUSTOM_BANNERS_DATA.bannerCategories && document.getElementById("img-banner-categories")) {
+        document.getElementById("img-banner-categories").src = CUSTOM_BANNERS_DATA.bannerCategories;
+      }
+      if (CUSTOM_BANNERS_DATA.qrLineImg) {
+        const lineImg = document.querySelector("#thankyou-modal .qr-image-box img");
+        if (lineImg) {
+          lineImg.src = CUSTOM_BANNERS_DATA.qrLineImg;
+          lineImg.style.display = "inline-block";
+          if (lineImg.nextElementSibling) lineImg.nextElementSibling.style.display = "none";
+        }
+      }
+    } catch (e) {}
   }
 };
