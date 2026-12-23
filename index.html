@@ -7,9 +7,25 @@
   <!-- Google Fonts: Kanit & Orbitron -->
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-      <link href="https://googleapis.com" rel="stylesheet">
-      <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=15">
+  <script>
+    ["Athiti:wght@400;600;700", "Bai+Jamjuree:wght@400;600;700", "Chakra+Petch:wght@400;600;700", "IBM+Plex+Sans+Thai:wght@400;600;700", "K2D:wght@400;600;700", "Kanit:wght@300;400;500;600;700", "Mitr:wght@400;600", "Noto+Sans+Thai:wght@400;600;700", "Orbitron:wght@600;700;800;900", "Prompt:wght@300;400;600;700", "Sarabun:wght@400;600;700"].forEach(f => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "https://fonts." + "googleapis.com" + "/css2?family=" + f + "&display=swap";
+      document.head.appendChild(l);
+    });
+  </script>
+
+
+
+    <link rel="stylesheet" href="style.css?v=16">
+  <script>
+    try {
+      const s = JSON.parse(localStorage.getItem("pyrc_admin_settings") || "{}");
+      if (s.siteFont) document.documentElement.style.setProperty("--site-font", s.siteFont);
+    } catch (e) {}
+  </script>
+
 </head>
 <body>
 
