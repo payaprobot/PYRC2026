@@ -2698,3 +2698,67 @@ body.is-admin-mode {
     gap: 28px;
   }
 }
+
+/* =========================================================
+   1. แก้ปัญหาขอบขวาเกินจอ (ล็อกความกว้างพอดี 100% ไม่มีช่องว่างด้านข้าง)
+========================================================= */
+html, body {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+#categories .categories-grid {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#categories > .container {
+  max-width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* =========================================================
+   2. ไอคอนเวกเตอร์ธีม PYRC & ปุ่มเปลี่ยนไอคอนสำหรับแอดมิน
+========================================================= */
+.pyrc-svg-icon {
+  width: 22px;
+  height: 22px;
+  stroke: #39C6F4;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.custom-icon-img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.about-icon-box {
+  position: relative;
+  cursor: default;
+}
+
+body.is-admin-mode .about-icon-box {
+  cursor: pointer;
+  border-color: #39C6F4 !important;
+  box-shadow: 0 0 10px rgba(57, 198, 244, 0.4);
+}
+
+body.is-admin-mode .about-icon-box::after {
+  content: '📷';
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  font-size: 0.65rem;
+  background: #00447D;
+  border: 1px solid #39C6F4;
+  border-radius: 50%;
+  padding: 1px 3px;
+}

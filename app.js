@@ -2530,3 +2530,101 @@ applySettingsToUI = function (data) {
     } catch (e) {}
   }
 };
+
+// =========================================================
+// แก้ระบบจำเวลานับถอยหลังถาวร + ระบบเปลี่ยนไอคอนเองได้ทุกจุด
+// =========================================================
+let CUSTOM_ICONS_DATA = {};
+
+function triggerCustomIconUpload(iconKey) {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const fileInp = document.getElementById("file-" + iconKey);
+  if (fileInp) fileInp.click();
+}
+
+async function handleCustomIconFile(input, iconKey) {
+  if (!input.files || !input.files[0]) return;
+  try {
+    const embeddedUrl = await createEmbeddableLogo(input.files[0], 128);
+    CUSTOM_ICONS_DATA[iconKey] = embeddedUrl;
+    applyCustomIconToDOM(iconKey, embeddedUrl);
+    await saveAllLiveChanges(true);
+    alert("✅ เปลี่ยนไอคอนเรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เปลี่ยนไอคอนไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+}
+
+function applyCustomIconToDOM(iconKey, url) {
+  if (!url) return;
+  const imgEl = document.getElementById("img-" + iconKey);
+  const svgEl = document.getElementById("svg-" + iconKey);
+  if (imgEl) {
+    imgEl.src = url;
+    imgEl.classList.remove("hidden");
+  }
+  if (svgEl) {
+    svgEl.classList.add("hidden");
+  }
+}
+
+// บังคับรวมค่า Countdown Target ล่าสุดทุกครั้งที่กดบันทึก (ทั้งปุ่มในหน้าต่างตั้งค่า และปุ่มบันทึกทั้งหมดด้านล่าง)
+saveAdminSettings = async function () {
+  const targetVal = document.getElementById("admin-countdown-target")?.value || "";
+  if (targetVal) {
+    const cleanTarget = targetVal.length === 16 ? targetVal + ":00" : targetVal;
+    initCountdown(cleanTarget);
+  }
+  await saveAllLiveChanges(false);
+};
+
+const _masterSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const targetVal = document.getElementById("admin-countdown-target")?.value || "";
+  const statusVal = document.getElementById("admin-reg-status")?.value || "OPEN";
+  const regDateVal = document.getElementById("admin-reg-date-input")?.value.trim() || "";
+  const announceVal = document.getElementById("admin-announcement-input")?.value.trim() || "";
+
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+
+  if (targetVal) baseSettings.target = targetVal;
+  baseSettings.status = statusVal;
+  if (regDateVal) baseSettings.regDate = regDateVal;
+  baseSettings.announce = announceVal;
+  baseSettings.customIcons = JSON.stringify(CUSTOM_ICONS_DATA);
+
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+  // อัปเดตหน้าจอทันที
+  if (targetVal) {
+    const cleanTarget = targetVal.length === 16 ? targetVal + ":00" : targetVal;
+    initCountdown(cleanTarget);
+  }
+  const closedBox = document.getElementById("registration-closed-box");
+  if (closedBox) closedBox.classList.toggle("hidden", statusVal === "OPEN");
+
+  await _masterSaveLive(silent);
+};
+
+// โหลดไอคอนที่แอดมินอัปโหลดไว้และค่า Countdown ทันทีที่เปิดเว็บ
+const _masterApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _masterApplySettings(data);
+  if (!data) return;
+
+  if (data.target) {
+    const formatted = formatForDateTimeLocal(data.target);
+    const inp = document.getElementById("admin-countdown-target");
+    if (inp && formatted) inp.value = formatted;
+    if (formatted) initCountdown(formatted + ":00");
+  }
+
+  if (data.customIcons) {
+    try {
+      CUSTOM_ICONS_DATA = typeof data.customIcons === "string" ? JSON.parse(data.customIcons) : data.customIcons;
+      Object.keys(CUSTOM_ICONS_DATA).forEach(k => applyCustomIconToDOM(k, CUSTOM_ICONS_DATA[k]));
+    } catch (e) { console.error(e); }
+  }
+};

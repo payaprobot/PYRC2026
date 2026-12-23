@@ -247,29 +247,50 @@
               </p>
             </div>
 
-            <!-- ฝั่งขวา: การ์ดสีน้ำเงินเข้ม "ข้อมูลการแข่งขัน" -->
+                        <!-- ฝั่งขวา: การ์ดสีน้ำเงินเข้ม "ข้อมูลการแข่งขัน" -->
             <div class="about-right-card">
               <h3 class="about-card-heading">ข้อมูลการแข่งขัน</h3>
               
               <div class="about-detail-item">
-                <div class="about-icon-box">📅</div>
+                <div class="about-icon-box" onclick="triggerCustomIconUpload('icon-calendar')" title="คลิกเพื่อเปลี่ยนไอคอนปฏิทิน (โหมดแอดมิน)">
+                  <img id="img-icon-calendar" class="custom-icon-img hidden" src="" alt="Calendar">
+                  <svg id="svg-icon-calendar" class="pyrc-svg-icon" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <input type="file" id="file-icon-calendar" accept="image/*" hidden onchange="handleCustomIconFile(this, 'icon-calendar')">
+                </div>
                 <div class="about-detail-text">
                   <strong class="about-date-large">27–28 มีนาคม 2570</strong>
                 </div>
               </div>
 
               <div class="about-detail-item">
-                <div class="about-icon-box">📍</div>
+                <div class="about-icon-box" onclick="triggerCustomIconUpload('icon-pin')" title="คลิกเพื่อเปลี่ยนไอคอนหมุดสถานที่ (โหมดแอดมิน)">
+                  <img id="img-icon-pin" class="custom-icon-img hidden" src="" alt="Location">
+                  <svg id="svg-icon-pin" class="pyrc-svg-icon" viewBox="0 0 24 24">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <input type="file" id="file-icon-pin" accept="image/*" hidden onchange="handleCustomIconFile(this, 'icon-pin')">
+                </div>
                 <div class="about-detail-text">
                   <strong>อาคารสายธารธรรม มหาวิทยาลัยพายัพ</strong>
                   <span>จังหวัดเชียงใหม่</span>
                 </div>
               </div>
 
-              <a href="https://maps.app.goo.gl/zTowbasrQvq68RTPA" target="_blank" class="btn-google-maps">
-                 ดูแผนที่ Google Maps
+              <a href="https://goo.gl" target="_blank" class="btn-google-maps">
+                <svg class="pyrc-svg-icon" style="width:18px; height:18px; vertical-align:-3px; margin-right:6px; stroke:currentColor;" viewBox="0 0 24 24">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                ดูแผนที่ Google Maps
               </a>
             </div>
+
           </div>
         </div>
       </div>
