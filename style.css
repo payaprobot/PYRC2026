@@ -3075,3 +3075,9 @@ body.is-admin-mode .award-upload-slot::after {
   border-radius: 10px;
   white-space: nowrap;
 }
+
+/* บังคับให้ตัวเลข (Flip Clock) และหัวข้อทั้งหมดใช้ฟอนต์เดียวกับที่แอดมินเลือก */
+.orbitron-title, .orbitron-text, .pyrc-team-id-pill, .cat-num,
+.flip-top span, .flip-bottom span, .flip-leaf-front span, .flip-leaf-back span {
+  font-family: var(--site-font, 'Kanit', sans-serif) !important;
+}
