@@ -2150,3 +2150,173 @@ quickDeleteApplicant = async function (rowIndex, teamName) {
     }
   }
 };
+
+
+// =========================================================
+// ระบบการ์ดกติกาโฉมใหม่ + แอดมินเปลี่ยนรูปมาสคอต & แก้กติกาได้ทันที
+// =========================================================
+let CUSTOM_CATEGORY_ASSETS = {}; // เก็บรูปมาสคอตและข้อมูลกติกาที่แอดมินแก้ไข
+
+// 1. วาดการ์ดกติกาทั้ง 7 รายการ (สไตล์สะอาดตา + ปุ่มเปลี่ยนรูปสำหรับแอดมิน)
+renderCategories = function () {
+  const container = document.getElementById("categories")?.querySelector(".container");
+  if (!container) return;
+
+  let grid = container.querySelector(".categories-grid");
+  if (!grid) {
+    grid = document.createElement("div");
+    grid.className = "categories-grid";
+    container.appendChild(grid);
+  }
+
+  grid.innerHTML = COMPETITION_DATA.map((cat, idx) => {
+    const numStr = String(idx + 1).padStart(2, "0");
+    const custom = CUSTOM_CATEGORY_ASSETS[cat.id] || {};
+    const imgSrc = custom.img || cat.img;
+    const teamText = custom.teamSize || cat.teamSize;
+
+    return `
+      <div class="category-card" onclick="openRuleModal(${idx})">
+        <div class="cat-card-top">
+          <label class="admin-only-ctrl btn-edit-mascot" onclick="event.stopPropagation();" title="เปลี่ยนรูปมาสคอตรายการนี้">
+            📷 เปลี่ยนรูป <input type="file" accept="image/*" hidden onchange="changeCategoryMascot(this, '${cat.id}')">
+          </label>
+          <img id="cat-img-${cat.id}" src="${imgSrc}" alt="${cat.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span style="display:none; font-size:4.2rem;">${cat.emoji}</span>
+        </div>
+        <div class="cat-card-body">
+          <div class="cat-title-row">
+            <span class="cat-num">${numStr}</span>
+            <h3 class="cat-name-text">${cat.name}</h3>
+          </div>
+          <div class="cat-team-info">👥 ${teamText}</div>
+        </div>
+        <div class="cat-card-footer">View Details &rarr;</div>
+      </div>
+    `;
+  }).join("");
+};
+
+// 2. ฟังก์ชันเปลี่ยนรูปมาสคอตหน้าการ์ดทันที + ซิงก์ขึ้น Google Sheets
+async function changeCategoryMascot(input, catId) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+
+  try {
+    const embeddedUrl = await createEmbeddableLogo(file, 360);
+    if (!CUSTOM_CATEGORY_ASSETS[catId]) CUSTOM_CATEGORY_ASSETS[catId] = {};
+    CUSTOM_CATEGORY_ASSETS[catId].img = embeddedUrl;
+
+    renderCategories();
+    await saveAllLiveChanges(true);
+    alert("✅ เปลี่ยนรูปมาสคอตเรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เปลี่ยนรูปมาสคอตไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+}
+
+// 3. อัปเกรดหน้าต่างดูรายละเอียดกติกา (View Details) ให้แอดมินแก้ไขข้อความและลิงก์ PDF ได้
+const _origOpenRuleModal = openRuleModal;
+openRuleModal = function (index) {
+  const cat = COMPETITION_DATA[index];
+  const custom = CUSTOM_CATEGORY_ASSETS[cat.id] || {};
+  const isAdmin = document.body.classList.contains("is-admin-mode");
+
+  // ใช้รูปมาสคอตล่าสุด (ที่แอดมินเปลี่ยนไว้หรือรูปเริ่มต้น)
+  const imgEl = document.getElementById("modal-rule-img");
+  imgEl.src = custom.img || cat.img;
+  imgEl.style.display = "inline-block";
+  imgEl.onerror = () => { imgEl.style.display = "none"; };
+
+  document.getElementById("modal-rule-title").textContent = cat.name;
+  document.getElementById("modal-rule-subtitle").textContent = cat.name;
+
+  const fees = cat.divisions.map(d => `${d.name}: ${d.fee.toLocaleString()} บ.`).join(" | ");
+  const teamText = custom.teamSize || cat.teamSize;
+  document.getElementById("modal-rule-meta").textContent = `${teamText} • ${fees}`;
+
+  const formatText = custom.format || cat.format;
+  const sizeText = custom.size || cat.size;
+  const scoringText = custom.scoring || cat.scoring;
+  const pdfLink = custom.pdfUrl || cat.pdfUrl || "#";
+
+  const pdfBtn = document.getElementById("modal-rule-pdf");
+  if (pdfBtn) pdfBtn.href = pdfLink;
+
+  const detailsBox = document.getElementById("modal-rule-details");
+  if (isAdmin) {
+    // โหมดแอดมิน: แสดงช่องให้แก้ไขรายละเอียดกติกาและลิงก์ PDF ได้ทันที
+    detailsBox.innerHTML = `
+      <div class="form-group">
+        <label>จำนวนผู้เข้าแข่งขันต่อทีม (แสดงหน้าการ์ด)</label>
+        <input type="text" id="edit-rule-teamSize" value="${teamText}">
+      </div>
+      <div class="form-group">
+        <label>1. รูปแบบการแข่งขัน</label>
+        <textarea id="edit-rule-format" rows="2">${formatText}</textarea>
+      </div>
+      <div class="form-group">
+        <label>2. ขนาดและข้อกำหนดหุ่นยนต์</label>
+        <textarea id="edit-rule-size" rows="2">${sizeText}</textarea>
+      </div>
+      <div class="form-group">
+        <label>3. วิธีการนับคะแนน</label>
+        <textarea id="edit-rule-scoring" rows="2">${scoringText}</textarea>
+      </div>
+      <div class="form-group">
+        <label>ลิงก์ไฟล์ PDF กติกาฉบับเต็ม (Google Drive PDF Link)</label>
+        <input type="text" id="edit-rule-pdf" value="${pdfLink}" placeholder="https://...">
+      </div>
+      <button class="btn-submit-full" onclick="saveCategoryRuleEdit('${cat.id}', ${index})">💾 บันทึกการแก้ไขกติการายการนี้</button>
+    `;
+  } else {
+    // โหมดคนทั่วไป: แสดงรายละเอียดกติกาปกติ
+    detailsBox.innerHTML = `
+      <p><strong>1. รูปแบบการแข่งขัน:</strong> ${formatText}</p>
+      <p><strong>2. ขนาดและข้อกำหนดหุ่นยนต์:</strong> ${sizeText}</p>
+      <p><strong>3. วิธีการนับคะแนน:</strong> ${scoringText}</p>
+    `;
+  }
+
+  openModal("rule-modal");
+};
+
+async function saveCategoryRuleEdit(catId, index) {
+  if (!CUSTOM_CATEGORY_ASSETS[catId]) CUSTOM_CATEGORY_ASSETS[catId] = {};
+  CUSTOM_CATEGORY_ASSETS[catId].teamSize = document.getElementById("edit-rule-teamSize").value.trim();
+  CUSTOM_CATEGORY_ASSETS[catId].format = document.getElementById("edit-rule-format").value.trim();
+  CUSTOM_CATEGORY_ASSETS[catId].size = document.getElementById("edit-rule-size").value.trim();
+  CUSTOM_CATEGORY_ASSETS[catId].scoring = document.getElementById("edit-rule-scoring").value.trim();
+  CUSTOM_CATEGORY_ASSETS[catId].pdfUrl = document.getElementById("edit-rule-pdf").value.trim() || "#";
+
+  renderCategories();
+  await saveAllLiveChanges(true);
+  alert("✅ บันทึกกติกาและลิงก์ PDF เรียบร้อยแล้ว!");
+  openRuleModal(index);
+}
+
+// 4. เชื่อมการบันทึกและโหลดข้อมูลมาสคอต/กติกาเข้ากับ Google Sheets
+const _catSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.customCategories = JSON.stringify(CUSTOM_CATEGORY_ASSETS);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+  await _catSaveLive(silent);
+};
+
+const _catApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _catApplySettings(data);
+  if (data && data.customCategories) {
+    try {
+      CUSTOM_CATEGORY_ASSETS = typeof data.customCategories === "string" ? JSON.parse(data.customCategories) : data.customCategories;
+    } catch (e) { console.error(e); }
+  }
+  renderCategories();
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderCategories();
+});
