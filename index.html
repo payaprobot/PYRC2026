@@ -133,7 +133,7 @@
               <h1 class="orbitron-title hero-main-title">PAYAP<br>ROBOT<br>CONTEST</h1>
               <p class="orbitron-text hero-sub-title">NORTH THAILAND<br>CHAMPIONSHIP 2027</p>
               <div class="hero-accent-line"></div>
-              <p class="hero-location-tag orbitron-text">📍 PAYAP UNIVERSITY · CHIANG MAI</p>
+              <p class="hero-location-tag orbitron-text">PAYAP UNIVERSITY · CHIANG MAI</p>
             </div>
           </div>
 
@@ -242,7 +242,7 @@
             </p>
             <div class="venue-footer">
               <span class="orbitron-text">27–28 MARCH 2027 | PAYAP UNIVERSITY, CHIANG MAI</span>
-              <a href="https://google.comิทยาลัยพายัพ+เชียงใหม่" target="_blank" class="btn-outline-sm">📍 ดูแผนที่ Google Maps</a>
+              <a href="https://maps.app.goo.gl/m42L4hxdB8sh1SC7A" target="_blank" class="btn-outline-sm">ดูแผนที่ Google Maps</a>
             </div>
           </div>
 
@@ -349,9 +349,9 @@
           </div>
         </div>
         <div class="glass-card intl-banner">
-          <div class="globe-icon">🌐</div>
+          <div class="globe-icon"></div>
           <h3>รางวัลชนะเลิศอันดับที่ 1 ได้รับสิทธิ์ในการแข่งขันต่อในระดับนานาชาติ</h3>
-          <p>ทุกทีมที่เข้าร่วมการแข่งขันจะได้รับเกียรติบัตรรับรองการเข้าร่วมแข่งขัน (E-Certificate)</p>
+          <p>ทุกทีมที่เข้าร่วมการแข่งขันจะได้รับเกียรติบัตรรับรองการเข้าร่วมแข่งขัน</p>
         </div>
       </div>
     </section>
@@ -402,7 +402,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>ค้นหาชื่อทีม / โรงเรียน / โค้ช</label>
+            <label>ค้นหาชื่อทีม / โรงเรียน / โค้ช / ผู้เข้าแข่งขัน</label>
             <input type="text" id="applicant-search-input" placeholder="พิมพ์คำค้นหา..." oninput="filterApplicants()">
           </div>
         </div>
@@ -430,8 +430,8 @@
         </div>
 
         <div id="registration-closed-box" class="closed-alert-box hidden">
-          <h3>⛔ ขณะนี้ระบบปิดรับสมัครชั่วคราว</h3>
-          <p>หากมีข้อสงสัยกรุณาติดต่อผู้จัดงานผ่านกลุ่ม LINE OpenChat</p>
+          <h3>ขณะนี้ระบบปิดรับสมัครชั่วคราว</h3>
+          <p>หากมีข้อสงสัยกรุณาติดต่อผ่านกลุ่ม LINE OpenChat</p>
         </div>
 
         <form id="registration-form" onsubmit="handleRegistrationSubmit(event)" class="register-form-grid">
@@ -503,7 +503,7 @@
                 </div>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label>วัน / เดือน / ปี เกิด *</label>
+                    <label>เดือน / วัน / ปี เกิด (ค.ศ.)*</label>
                     <input type="date" name="member1Dob" required onchange="calculateAge(this, 'member1Age')">
                   </div>
                   <div class="form-group">
@@ -545,7 +545,7 @@
                 </div>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label>วัน / เดือน / ปี เกิด <span class="req-star-2">*</span></label>
+                    <label>เดือน / วัน / ปี เกิด (ค.ศ.)<span class="req-star-2">*</span></label>
                     <input type="date" id="member2Dob" name="member2Dob" onchange="calculateAge(this, 'member2Age')">
                   </div>
                   <div class="form-group">
@@ -588,7 +588,7 @@
                 </div>
                 <div class="form-row-2">
                   <div class="form-group">
-                    <label>วัน / เดือน / ปี เกิด</label>
+                    <label>เดือน / วัน / ปี เกิด (ค.ศ.)</label>
                     <input type="date" id="member3Dob" name="member3Dob" onchange="calculateAge(this, 'member3Age')">
                   </div>
                   <div class="form-group">
@@ -767,7 +767,7 @@
   <div id="admin-login-modal" class="modal hidden">
     <div class="glass-card modal-content modal-sm">
       <button class="btn-back-modal" onclick="closeModal('admin-login-modal')">✕ ปิด</button>
-      <h3 class="orbitron-text text-center" style="margin-bottom: 6px;">🔐 ADMIN ACCESS</h3>
+      <h3 class="orbitron-text text-center" style="margin-bottom: 6px;">ADMIN ACCESS</h3>
       <p class="text-center" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px;">ระบบจัดการหลังบ้าน PYRC 2027</p>
       <form onsubmit="handleAdminLogin(event)">
         <div class="form-group">
@@ -787,7 +787,7 @@
   <div id="admin-dashboard-modal" class="modal hidden">
     <div class="glass-card modal-content modal-xl">
             <div class="admin-header">
-        <h3 class="orbitron-text">⚙️ PYRC 2027 — ADMIN DASHBOARD</h3>
+        <h3 class="orbitron-text">PYRC 2027 — ADMIN DASHBOARD</h3>
         <div style="display:flex; gap:10px;">
           <button class="btn-outline-sm" onclick="closeModal('admin-dashboard-modal')">พับเก็บหน้าต่าง</button>
           <button class="btn-danger-sm" onclick="handleAdminLogout()">ออกจากระบบ</button>
@@ -830,7 +830,7 @@
 
                 <div class="form-row-2">
           <div class="form-group">
-            <label>📅 ช่วงวันรับสมัคร (แถบแคปซูลหน้าแรก)</label>
+            <label>ช่วงวันรับสมัคร (แถบแคปซูลหน้าแรก)</label>
             <input type="text" id="admin-reg-date-input" value="6 มกราคม 2570 ถึง 1 มีนาคม 2570">
           </div>
           <div class="form-group">
@@ -896,7 +896,7 @@
           <label>วางลิงก์สายการแข่งขัน (Challonge / Google Sheets URL)</label>
           <input type="url" id="admin-bracket-url" placeholder="https://...">
         </div>
-        <button class="btn-submit-full" onclick="saveAdminBracket()">💾 อัปเดตลิงก์สายการแข่งขัน</button>
+        <button class="btn-submit-full" onclick="saveAdminBracket()">อัปเดตลิงก์สายการแข่งขัน</button>
       </div>
     </div>
   </div>
@@ -904,12 +904,12 @@
   <!-- แถบเครื่องมือแอดมินลอยด้านล่าง (โชว์เฉพาะตอนล็อกอินโหมดแอดมิน) -->
   <div id="admin-floating-bar" class="admin-floating-bar hidden">
     <div class="admin-bar-left">
-      <span class="admin-badge">🛠️ โหมดแก้ไขสด (ADMIN)</span>
+      <span class="admin-badge">โหมดแก้ไข (ADMIN)</span>
       <select id="admin-font-select" onchange="changeSiteFont(this.value)" title="เปลี่ยนฟอนต์ทั้งเว็บ">
-        <option value="'Kanit', sans-serif">ฟอนต์: Kanit (ทันสมัย)</option>
-        <option value="'Chakra Petch', sans-serif">ฟอนต์: Chakra Petch (ไซไฟ/หุ่นยนต์)</option>
-        <option value="'Prompt', sans-serif">ฟอนต์: Prompt (อ่านง่าย)</option>
-        <option value="'Sarabun', sans-serif">ฟอนต์: Sarabun (ทางการ)</option>
+        <option value="'Kanit', sans-serif">ฟอนต์ : Kanit </option>
+        <option value="'Chakra Petch', sans-serif">ฟอนต์ : Chakra Petch </option>
+        <option value="'Prompt', sans-serif">ฟอนต์ : Prompt </option>
+        <option value="'Sarabun', sans-serif">ฟอนต์ : Sarabun </option>
       </select>
       <label class="scale-control" title="ปรับขนาดตัวอักษรทั้งเว็บ">
         ขนาดเว็บ: <input type="range" id="admin-scale-range" min="85" max="120" value="100" oninput="changeSiteScale(this.value)">
@@ -918,8 +918,8 @@
     </div>
     <div class="admin-bar-right">
       <button class="btn-bar-action" onclick="openModal('admin-dashboard-modal')">⚙️ ตั้งค่าหลัก</button>
-      <button class="btn-bar-save" onclick="saveAllLiveChanges()">💾 บันทึกทั้งหมด</button>
-      <button class="btn-bar-exit" onclick="handleAdminLogout()">🚪 ออกจากโหมดแอดมิน</button>
+      <button class="btn-bar-save" onclick="saveAllLiveChanges()">บันทึกทั้งหมด</button>
+      <button class="btn-bar-exit" onclick="handleAdminLogout()">ออกจากโหมดแอดมิน</button>
     </div>
   </div>
 
@@ -934,9 +934,9 @@
           <div class="form-group">
             <label>สถานะการสมัคร</label>
             <select id="edit-app-status">
-              <option value="รอตรวจสอบ">⏳ รอตรวจสอบ</option>
-              <option value="ยืนยันแล้ว">✅ ยืนยันแล้ว (แสดงบนหน้าเว็บ)</option>
-              <option value="สลิปไม่ถูกต้อง">❌ สลิปไม่ถูกต้อง</option>
+              <option value="รอตรวจสอบ">รอตรวจสอบ...</option>
+              <option value="ยืนยันแล้ว">ยืนยันแล้ว (แสดงบนหน้าเว็บ)</option>
+              <option value="สลิปไม่ถูกต้อง">สลิปไม่ถูกต้อง</option>
             </select>
           </div>
           <div class="form-group">
@@ -960,17 +960,17 @@
             <input type="text" id="edit-app-coachName" required>
           </div>
           <div class="form-group">
-            <label>โรงเรียน / สถาบัน *</label>
+            <label>โรงเรียน / สถาบัน / สังกัด*</label>
             <input type="text" id="edit-app-institution" required>
           </div>
         </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label>เบอร์โทรโค้ช</label>
+            <label>เบอร์โทร</label>
             <input type="text" id="edit-app-coachPhone">
           </div>
           <div class="form-group">
-            <label>อีเมลโค้ช / Size เสื้อโค้ช</label>
+            <label>อีเมล / Size เสื้อ</label>
             <input type="text" id="edit-app-coachEmail">
           </div>
         </div>

@@ -2096,3 +2096,57 @@ uploadAndReplaceImage = async function (input, imgSelector, folderName, fileName
   }
   input.value = "";
 };
+
+// =========================================================
+// ลบไฟล์ใน Google Drive อัตโนมัติเมื่อกด - ลบสปอนเซอร์ หรือกด 🗑️ ลบทีม
+// =========================================================
+
+// 1. แก้ไขฟังก์ชัน removeSponsor ให้สั่งลบไฟล์ใน Drive ด้วย
+removeSponsor = async function (tier, index) {
+  if (!confirm("ต้องการลบโลโก้สปอนเซอร์นี้ (และลบไฟล์ใน Google Drive) ใช่หรือไม่?")) return;
+
+  const targetSponsor = SPONSORS_DATA[tier]?.[index];
+  SPONSORS_DATA[tier].splice(index, 1);
+  renderAllSponsors();
+  await saveAllLiveChanges(true);
+
+  // ส่งคำสั่งตามไปลบไฟล์ใน Google Drive
+  if (GAS_WEB_APP_URL && targetSponsor) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteDriveFile",
+          folderName: "Sponsors_" + tier,
+          fileName: targetSponsor.name,
+          fileUrl: targetSponsor.url
+        })
+      });
+    } catch (err) {
+      console.error("Delete sponsor file in Drive failed:", err);
+    }
+  }
+};
+
+// 2. เสริมฟังก์ชันลบทีมผู้สมัคร ให้ตามไปลบรูปสลิปใน Drive ทิ้งด้วยเช่นกัน
+const _prevQuickDelete = quickDeleteApplicant;
+quickDeleteApplicant = async function (rowIndex, teamName) {
+  const targetItem = allRegistrationsList.find(x => Number(x.rowIndex) === Number(rowIndex));
+  const slipUrlToDelete = targetItem ? targetItem.slipUrl : "";
+
+  await _prevQuickDelete(rowIndex, teamName);
+
+  if (GAS_WEB_APP_URL && slipUrlToDelete && slipUrlToDelete.startsWith("http")) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deleteDriveFile",
+          fileUrl: slipUrlToDelete
+        })
+      });
+    } catch (err) {
+      console.error("Delete slip file in Drive failed:", err);
+    }
+  }
+};
