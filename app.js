@@ -3481,3 +3481,51 @@ applySettingsToUI = function (data) {
     } catch (e) {}
   }
 };
+
+// =========================================================
+// แก้ไขตัวการ Google Sheets ตัดเครื่องหมาย ' ตัวแรกของชื่อฟอนต์ทิ้ง
+// =========================================================
+
+// 1. ฟังก์ชันซ่อมชื่อฟอนต์ที่โดน Google Sheets ตัดเครื่องหมาย ' ตัวแรกทิ้งให้อัตโนมัติ
+function sanitizeFontName(rawFont) {
+  if (!rawFont) return "'Kanit', sans-serif";
+  let f = String(rawFont).trim();
+  // กรณีโดนชีตตัด ' ตัวหน้าทิ้งจนกลายเป็น Athiti', sans-serif -> เติม ' กลับคืนให้ครบคู่
+  if (!f.startsWith("'") && f.includes("',")) {
+    f = "'" + f;
+  }
+  return f;
+}
+
+// 2. เขียนทับฟังก์ชันเปลี่ยนฟอนต์ให้ซ่อมชื่อฟอนต์ก่อนใช้งานและก่อนส่งเข้าชีตเสมอ
+setGlobalFontEverywhere = function (fontVal) {
+  const cleanFont = sanitizeFontName(fontVal);
+  ACTIVE_GLOBAL_FONT = cleanFont;
+  document.documentElement.style.setProperty("--site-font", cleanFont);
+  document.body.style.setProperty("font-family", cleanFont, "important");
+
+  const sel = document.getElementById("admin-font-select");
+  if (sel) sel.value = cleanFont;
+};
+
+// 3. ตอนโหลดข้อมูลจาก Google Sheets ให้ซ่อมชื่อฟอนต์ก่อนนำมาแสดงผลเสมอ
+const _repairFontApply = applySettingsToUI;
+applySettingsToUI = function (data) {
+  if (data && data.siteFont) {
+    data.siteFont = sanitizeFontName(data.siteFont);
+  }
+  _repairFontApply(data);
+};
+
+// 4. ซ่อมค่าที่ค้างอยู่ใน LocalStorage ของเครื่องทันที
+try {
+  const raw = localStorage.getItem("pyrc_admin_settings");
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed.siteFont) {
+      parsed.siteFont = sanitizeFontName(parsed.siteFont);
+      localStorage.setItem("pyrc_admin_settings", JSON.stringify(parsed));
+      setGlobalFontEverywhere(parsed.siteFont);
+    }
+  }
+} catch (e) {}
