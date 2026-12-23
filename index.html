@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
       <link href="https://googleapis.com" rel="stylesheet">
       <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 
@@ -369,8 +369,8 @@
       </div>
     </section>
 
-    <!-- ==========================================
-         5. หน้ารางวัล (AWARDS)
+        <!-- ==========================================
+         5. หน้ารางวัล (AWARDS — อัปโหลดรูปถ้วย & เหรียญจริงได้ ไม่มีวงกลม)
     =========================================== -->
     <section id="award" class="page-section">
       <div class="container">
@@ -378,38 +378,90 @@
           <h2 class="orbitron-title">AWARDS & HONORS</h2>
           <p class="section-subtitle">รางวัลการแข่งขันและสิทธิ์การแข่งขันต่อในระดับนานาชาติ</p>
         </div>
+
         <div class="glass-card trophy-showcase">
-          <div class="trophy-icon-box">🏆</div>
+          <div class="trophy-icon-box award-upload-slot" onclick="triggerCustomIconUpload('award-trophy')" title="คลิกเพื่ออัปโหลดรูปถ้วยรางวัล (โหมดแอดมิน)">
+            <img id="img-award-trophy" class="award-custom-img hidden" src="" alt="Trophy">
+            <svg id="svg-award-trophy" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.45));">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <input type="file" id="file-award-trophy" accept="image/*" hidden onchange="handleCustomIconFile(this, 'award-trophy')">
+          </div>
+
           <div>
             <h3>ถ้วยรางวัลในการแข่งขัน</h3>
             <ul class="award-list">
-              <li>🥇 <strong>รางวัลชนะเลิศลำดับที่ 1</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
-              <li>🥈 <strong>รางวัลรองชนะเลิศลำดับที่ 1</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
-              <li>🥉 <strong>รางวัลรองชนะเลิศลำดับที่ 2</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
+              <li><span style="color:#ffd700; font-weight:700;">01 |</span> <strong>รางวัลชนะเลิศลำดับที่ 1</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
+              <li><span style="color:#B8C5CF; font-weight:700;">02 |</span> <strong>รางวัลรองชนะเลิศลำดับที่ 1</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
+              <li><span style="color:#cd7f32; font-weight:700;">03 |</span> <strong>รางวัลรองชนะเลิศลำดับที่ 2</strong> — ถ้วยรางวัลเกียรติยศ พร้อมเกียรติบัตร</li>
             </ul>
           </div>
         </div>
+
         <div class="medals-grid">
+          <!-- เหรียญทอง -->
           <div class="glass-card medal-card">
-            <div class="medal-circle gold">🥇</div>
+            <div class="medal-circle gold award-upload-slot" onclick="triggerCustomIconUpload('award-gold')" title="คลิกเพื่ออัปโหลดรูปเหรียญทอง">
+              <img id="img-award-gold" class="award-custom-img hidden" src="" alt="Gold Medal">
+              <svg id="svg-award-gold" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="1.8" style="filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.5));">
+                <circle cx="12" cy="15" r="6"></circle>
+                <path d="M8.21 9.89 7 2h10l-1.21 7.89"></path>
+                <text x="12" y="18" text-anchor="middle" fill="#ffd700" stroke="none" font-size="7" font-weight="bold">1</text>
+              </svg>
+              <input type="file" id="file-award-gold" accept="image/*" hidden onchange="handleCustomIconFile(this, 'award-gold')">
+            </div>
             <h4>ชนะเลิศอันดับที่ 1</h4>
             <p>เหรียญทอง PYRC 2027</p>
           </div>
+
+          <!-- เหรียญเงิน -->
           <div class="glass-card medal-card">
-            <div class="medal-circle silver">🥈</div>
+            <div class="medal-circle silver award-upload-slot" onclick="triggerCustomIconUpload('award-silver')" title="คลิกเพื่ออัปโหลดรูปเหรียญเงิน">
+              <img id="img-award-silver" class="award-custom-img hidden" src="" alt="Silver Medal">
+              <svg id="svg-award-silver" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#EDF3F7" stroke-width="1.8" style="filter: drop-shadow(0 0 12px rgba(237, 243, 247, 0.45));">
+                <circle cx="12" cy="15" r="6"></circle>
+                <path d="M8.21 9.89 7 2h10l-1.21 7.89"></path>
+                <text x="12" y="18" text-anchor="middle" fill="#EDF3F7" stroke="none" font-size="7" font-weight="bold">2</text>
+              </svg>
+              <input type="file" id="file-award-silver" accept="image/*" hidden onchange="handleCustomIconFile(this, 'award-silver')">
+            </div>
             <h4>รองชนะเลิศอันดับที่ 1</h4>
             <p>เหรียญเงิน PYRC 2027</p>
           </div>
+
+          <!-- เหรียญทองแดง -->
           <div class="glass-card medal-card">
-            <div class="medal-circle bronze">🥉</div>
+            <div class="medal-circle bronze award-upload-slot" onclick="triggerCustomIconUpload('award-bronze')" title="คลิกเพื่ออัปโหลดรูปเหรียญทองแดง">
+              <img id="img-award-bronze" class="award-custom-img hidden" src="" alt="Bronze Medal">
+              <svg id="svg-award-bronze" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#cd7f32" stroke-width="1.8" style="filter: drop-shadow(0 0 12px rgba(205, 127, 50, 0.5));">
+                <circle cx="12" cy="15" r="6"></circle>
+                <path d="M8.21 9.89 7 2h10l-1.21 7.89"></path>
+                <text x="12" y="18" text-anchor="middle" fill="#cd7f32" stroke="none" font-size="7" font-weight="bold">3</text>
+              </svg>
+              <input type="file" id="file-award-bronze" accept="image/*" hidden onchange="handleCustomIconFile(this, 'award-bronze')">
+            </div>
             <h4>รองชนะเลิศอันดับที่ 2</h4>
             <p>เหรียญทองแดง PYRC 2027</p>
           </div>
         </div>
+
         <div class="glass-card intl-banner">
-          <div class="globe-icon"></div>
+          <div class="globe-icon award-upload-slot" onclick="triggerCustomIconUpload('award-globe')" title="คลิกเพื่อเปลี่ยนไอคอนระดับนานาชาติ">
+            <img id="img-award-globe" class="award-custom-img hidden" src="" alt="International" style="max-height:56px;">
+            <svg id="svg-award-globe" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#39C6F4" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <input type="file" id="file-award-globe" accept="image/*" hidden onchange="handleCustomIconFile(this, 'award-globe')">
+          </div>
           <h3>รางวัลชนะเลิศอันดับที่ 1 ได้รับสิทธิ์ในการแข่งขันต่อในระดับนานาชาติ</h3>
-          <p>ทุกทีมที่เข้าร่วมการแข่งขันจะได้รับเกียรติบัตรรับรองการเข้าร่วมแข่งขัน</p>
+          <p>ทุกทีมที่เข้าร่วมการแข่งขันจะได้รับเกียรติบัตรรับรองการเข้าร่วมแข่งขัน (E-Certificate)</p>
         </div>
       </div>
     </section>
@@ -1121,7 +1173,7 @@
   </div>
 
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=15"></script>
 </body>
 </html>
 

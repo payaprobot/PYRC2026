@@ -3008,3 +3008,76 @@ body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, 
   white-space: nowrap;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
+
+/* =========================================================
+   1. โหลดฟอนต์ภาษาไทย & ไซไฟครบทั้ง 10 แบบโดยตรงใน CSS (ไม่โดนตัดลิงก์แน่นอน)
+========================================================= */
+@import url('https://googleapis.com');
+
+/* =========================================================
+   2. ถอดกรอบวงกลมรอบเหรียญรางวัลออก + ปุ่มอัปโหลดรูปถ้วย/เหรียญสำหรับแอดมิน
+========================================================= */
+.medal-circle {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  height: 95px !important;
+  margin: 0 auto 14px !important;
+}
+
+.trophy-icon-box {
+  position: relative;
+  min-width: 110px;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.award-custom-img {
+  max-width: 115px;
+  max-height: 115px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
+}
+
+.medal-circle .award-custom-img {
+  max-width: 90px;
+  max-height: 90px;
+}
+
+.award-upload-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 6px;
+  transition: 0.2s;
+}
+
+body.is-admin-mode .award-upload-slot {
+  cursor: pointer;
+  outline: 1.5px dashed #39C6F4;
+  background: rgba(57, 198, 244, 0.08);
+}
+
+body.is-admin-mode .award-upload-slot:hover {
+  background: rgba(57, 198, 244, 0.2);
+}
+
+body.is-admin-mode .award-upload-slot::after {
+  content: '📷 เปลี่ยนรูป';
+  position: absolute;
+  bottom: -10px;
+  background: #00447D;
+  color: #39C6F4;
+  border: 1px solid #39C6F4;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}

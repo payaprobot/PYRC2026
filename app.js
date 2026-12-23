@@ -3391,3 +3391,93 @@ disableAdminLiveMode = function () {
   if (realtimeSyncTimer) clearInterval(realtimeSyncTimer);
   _rtDisableAdmin();
 };
+
+
+// =========================================================
+// แก้ไขเด็ดขาด: ระบบเปลี่ยนฟอนต์สลับไปมาได้ทุกฟอนต์ & จำค่าถาวรไม่ย้อนกลับ
+// =========================================================
+let ACTIVE_GLOBAL_FONT = "'Kanit', sans-serif";
+
+// 1. บังคับเปลี่ยนฟอนต์ทั้งเว็บอย่างแท้จริง (อัปเดตทั้ง CSS Variable และตัวแปรจำค่า)
+function setGlobalFontEverywhere(fontVal) {
+  if (!fontVal) return;
+  ACTIVE_GLOBAL_FONT = fontVal;
+  document.documentElement.style.setProperty("--site-font", fontVal);
+  document.body.style.setProperty("font-family", fontVal, "important");
+
+  const sel = document.getElementById("admin-font-select");
+  if (sel) sel.value = fontVal;
+}
+
+// 2. เมื่อแอดมินเลือกฟอนต์ใหม่ในแถบด้านล่าง -> เปลี่ยนทันที + ส่งบันทึกลง Google Sheets ทันที
+changeSiteFont = async function (fontVal) {
+  if (!fontVal) return;
+  setGlobalFontEverywhere(fontVal);
+
+  // บันทึกลง LocalStorage ทันที
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.siteFont = fontVal;
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+  // ส่งไปอัปเดตคีย์ siteFont ใน Google Sheets ทันที
+  if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "saveSettings",
+          settings: { siteFont: fontVal }
+        })
+      });
+    } catch (e) {
+      console.error("Save font error:", e);
+    }
+  }
+};
+
+// 3. ป้องกันการกดบันทึกส่วนอื่นหรือการซิงก์มาทับฟอนต์ที่เพิ่งเปลี่ยน
+const _lockFontSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const currentFont = document.getElementById("admin-font-select")?.value || ACTIVE_GLOBAL_FONT;
+  setGlobalFontEverywhere(currentFont);
+  await _lockFontSaveLive(silent);
+};
+
+const _lockFontApply = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _lockFontApply(data);
+  if (data && data.siteFont) {
+    setGlobalFontEverywhere(data.siteFont);
+  }
+};
+
+// 4. เปิดสิทธิ์แก้ข้อความในหน้ารางวัล (AWARDS) ให้แอดมินคลิกแก้สดได้ด้วย
+const _awardSelectors = [".award-list li", ".medal-card h4", ".medal-card p"];
+const _prevEnableAward = enableAdminLiveMode;
+enableAdminLiveMode = function () {
+  _prevEnableAward();
+  _awardSelectors.forEach((sel, i) => {
+    document.querySelectorAll(sel).forEach((el, j) => {
+      el.setAttribute("contenteditable", "true");
+      el.setAttribute("data-editable", `award_v4_${i}_${j}`);
+    });
+  });
+};
+
+const _prevApplyAward = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _prevApplyAward(data);
+  if (data && data.liveTexts) {
+    try {
+      const texts = typeof data.liveTexts === "string" ? JSON.parse(data.liveTexts) : data.liveTexts;
+      _awardSelectors.forEach((sel, i) => {
+        document.querySelectorAll(sel).forEach((el, j) => {
+          const key = `award_v4_${i}_${j}`;
+          if (texts[key] !== undefined) el.innerHTML = texts[key];
+        });
+      });
+    } catch (e) {}
+  }
+};
