@@ -2320,3 +2320,164 @@ applySettingsToUI = function (data) {
 document.addEventListener("DOMContentLoaded", () => {
   renderCategories();
 });
+
+// =========================================================
+// อัปเกรด 3 ระบบ: 1) จำฟอนต์ถาวรไม่รีเซ็ต 2) สมัครตรงจากหน้ากติกา 3) รหัสทีมแยกรุ่นอัตโนมัติ
+// =========================================================
+
+// 1. แก้ไขฟังก์ชันเปลี่ยนฟอนต์ให้บันทึกค่าลง LocalStorage ทันทีและจำค่าถาวร
+changeSiteFont = function (fontVal) {
+  if (!fontVal) return;
+  document.documentElement.style.setProperty("--site-font", fontVal);
+  document.body.style.fontFamily = fontVal;
+
+  const sel = document.getElementById("admin-font-select");
+  if (sel) sel.value = fontVal;
+
+  // บันทึกลงเครื่องทันทีกันรีเซ็ต
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.siteFont = fontVal;
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+};
+
+// บังคับโหลดฟอนต์ทันทีที่เปิดหน้าเว็บ
+document.addEventListener("DOMContentLoaded", () => {
+  const raw = localStorage.getItem("pyrc_admin_settings");
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.siteFont) changeSiteFont(parsed.siteFont);
+    } catch (e) {}
+  }
+});
+
+// 2. กดปุ่ม "สมัครรายการนี้" ในหน้าต่างกติกา -> ข้ามไปหน้าสมัครและเลือกรายการนั้นให้อัตโนมัติ
+const _ruleModalWithDirectReg = openRuleModal;
+openRuleModal = function (index) {
+  _ruleModalWithDirectReg(index);
+  const cat = COMPETITION_DATA[index];
+  const regBtn = document.querySelector("#rule-modal .btn-outline-sm");
+  if (regBtn && cat) {
+    regBtn.setAttribute("onclick", `registerDirectFromCategory('${cat.id}')`);
+  }
+};
+
+function registerDirectFromCategory(catId) {
+  closeModal("rule-modal");
+  navigateTo("register");
+  const catSelect = document.getElementById("reg-category-select");
+  if (catSelect) {
+    catSelect.value = catId;
+    updateRegDivisions(); // โหลดรายการรุ่นและปรับจำนวนสมาชิก 1-3 คนให้อัตโนมัติทันที
+    // เลื่อนโฟกัสไปที่ช่องเลือกประเภท/รุ่นให้ผู้สมัครเลือกต่อได้เลย
+    const divSelect = document.getElementById("reg-division-select");
+    if (divSelect) divSelect.focus();
+  }
+}
+
+// 3. ฟังก์ชันดึงอักษรตัวแรกของรุ่น (เช่น Junior -> J, Open -> O, Senior -> S, 500g -> 5)
+function getDivisionInitial(divisionStr) {
+  if (!divisionStr) return "";
+  // ค้นหาตัวอักษรภาษาอังกฤษตัวพิมพ์ใหญ่หรือตัวเลขตัวแรกในชื่อรุ่น (เช่น Junior -> J, Open -> O, 500g -> 5)
+  const engMatch = divisionStr.match(/[A-Za-z0-9]/);
+  if (engMatch) {
+    return engMatch[0].toUpperCase();
+  }
+  return divisionStr.trim().charAt(0).toUpperCase();
+}
+
+// 4. อัปเกรดการ์ดแสดงรายชื่อทีมให้สร้างรหัสแบบ [Prefix][ตัวแรกรุ่น]-[เลขรันแยกรุ่น] (เช่น SC2VJ-0001)
+renderApplicantsTable = function (data) {
+  const container = document.getElementById("applicants-cards-container");
+  if (!container) return;
+
+  const isAdmin = document.body.classList.contains("is-admin-mode");
+  const listToShow = isAdmin ? allRegistrationsList : data;
+
+  if (!listToShow || listToShow.length === 0) {
+    container.innerHTML = `<div class="glass-card text-center" style="grid-column: 1 / -1;">ยังไม่มีรายชื่อผู้สมัคร</div>`;
+    return;
+  }
+
+  // นับลำดับแยกตามรหัสเต็ม (Prefix + ตัวแรกรุ่น เช่น SC2VJ, SC2VO)
+  const codeCounters = {};
+
+  container.innerHTML = listToShow.map((item) => {
+    const catFull = isAdmin ? `${item.category} (${item.division})` : item.category;
+    const teamName = isAdmin ? item.teamName : item.team;
+    const schoolName = isAdmin ? item.institution : item.school;
+    const coachClean = extractPublicName(isAdmin ? item.coachName : item.coach);
+
+    // ดึงชื่อรุ่นออกมาหาตัวอักษรตัวแรก
+    let divName = isAdmin ? item.division : "";
+    if (!divName && catFull.includes("(")) {
+      const m = catFull.match(/\(([^)]+)\)/);
+      if (m) divName = m[1];
+    }
+
+    const prefix = getTeamPrefix(catFull);
+    const divChar = getDivisionInitial(divName);
+    const fullCodePrefix = `${prefix}${divChar}`; // เช่น SC2VJ, SC2VO, SUMO5
+
+    codeCounters[fullCodePrefix] = (codeCounters[fullCodePrefix] || 0) + 1;
+    const teamCode = `${fullCodePrefix}-${String(codeCounters[fullCodePrefix]).padStart(4, "0")}`;
+
+    let rawMembers = [];
+    if (isAdmin) {
+      if (item.member1) rawMembers.push(item.member1);
+      if (item.member2) item.member2.split("|").forEach(m => rawMembers.push(m));
+    } else if (item.members) {
+      rawMembers = item.members.split(/\]\s*,\s*|\s*\|\s*/).map(m => m.endsWith("]") ? m : m + "]");
+    }
+
+    const membersHtml = rawMembers
+      .map(m => extractPublicName(m))
+      .filter(Boolean)
+      .map((name, idx) => `
+        <div class="pyrc-member-line">
+          <span class="pyrc-role-badge player">ผู้เข้าแข่งขัน ${idx + 1}</span>
+          <div>${formatDualLangName(name)}</div>
+        </div>
+      `).join("");
+
+    let adminControlsHtml = "";
+    if (isAdmin) {
+      const pillClass = item.status === "ยืนยันแล้ว" ? "approved" : (item.status === "สลิปไม่ถูกต้อง" ? "rejected" : "pending");
+      adminControlsHtml = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="status-pill ${pillClass}">${item.status}</span>
+          <button class="btn-danger-sm" style="padding:3px 8px; font-size:0.75rem;" onclick="event.stopPropagation(); quickDeleteApplicant(${item.rowIndex}, '${teamName.replace(/'/g, "")}')" title="ลบทีมนี้">🗑️</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="team-list-card" ${isAdmin ? `onclick="openEditApplicantModal(${item.rowIndex})" title="คลิกเพื่อดูข้อมูลละเอียดและแก้ไข"` : ""}>
+        <div class="team-card-top">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="pyrc-team-id-pill">${teamCode}</span>
+            <span class="pyrc-team-title">${teamName}</span>
+          </div>
+          ${adminControlsHtml}
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <span class="pyrc-cat-tag">🏆 ${catFull}</span>
+        </div>
+
+        <div class="team-members-list">
+          ${membersHtml}
+          <div class="pyrc-member-line" style="margin-top:4px;">
+            <span class="pyrc-role-badge coach">โค้ช / ผู้ควบคุมทีม</span>
+            <div>${formatDualLangName(coachClean)}</div>
+          </div>
+        </div>
+
+        <div class="pyrc-school-footer">
+          🏫 สถาบัน / สังกัด: <strong style="color:#EDF3F7;">${schoolName}</strong>
+        </div>
+      </div>
+    `;
+  }).join("");
+};

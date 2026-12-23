@@ -7,8 +7,8 @@
   <!-- Google Fonts: Kanit & Orbitron สำหรับฟอนต์แนวไซไฟ/อีสปอร์ต -->
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+    <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -906,10 +906,16 @@
     <div class="admin-bar-left">
       <span class="admin-badge">โหมดแก้ไข (ADMIN)</span>
       <select id="admin-font-select" onchange="changeSiteFont(this.value)" title="เปลี่ยนฟอนต์ทั้งเว็บ">
-        <option value="'Kanit', sans-serif">ฟอนต์ : Kanit </option>
-        <option value="'Chakra Petch', sans-serif">ฟอนต์ : Chakra Petch </option>
-        <option value="'Prompt', sans-serif">ฟอนต์ : Prompt </option>
-        <option value="'Sarabun', sans-serif">ฟอนต์ : Sarabun </option>
+        <option value="'Kanit', sans-serif">ฟอนต์: Kanit (ทันสมัย - ค่าเริ่มต้น)</option>
+        <option value="'Chakra Petch', sans-serif">ฟอนต์: Chakra Petch (ไซไฟ / หุ่นยนต์)</option>
+        <option value="'Bai Jamjuree', sans-serif">ฟอนต์: Bai Jamjuree (เทค / เรขาคณิต)</option>
+        <option value="'K2D', sans-serif">ฟอนต์: K2D (โมเดิร์น / คมชัด)</option>
+        <option value="'IBM Plex Sans Thai', sans-serif">ฟอนต์: IBM Plex Sans Thai (โปรเฟสชันนัล)</option>
+        <option value="'Prompt', sans-serif">ฟอนต์: Prompt (กลมมน อ่านง่าย)</option>
+        <option value="'Noto Sans Thai', sans-serif">ฟอนต์: Noto Sans Thai (มาตรฐานสากล)</option>
+        <option value="'Mitr', sans-serif">ฟอนต์: Mitr (เป็นกันเอง)</option>
+        <option value="'Athiti', sans-serif">ฟอนต์: Athiti (โปร่งสบายตา)</option>
+        <option value="'Sarabun', sans-serif">ฟอนต์: Sarabun (ทางการ)</option>
       </select>
       <label class="scale-control" title="ปรับขนาดตัวอักษรทั้งเว็บ">
         ขนาดเว็บ: <input type="range" id="admin-scale-range" min="85" max="120" value="100" oninput="changeSiteScale(this.value)">
@@ -1003,6 +1009,7 @@
   </div>
 
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
-  <script src="app.js"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>
+
