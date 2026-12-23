@@ -2856,3 +2856,238 @@ enableAdminLiveMode = function () {
     } catch (e) {}
   }
 };
+
+// =========================================================
+// ระบบทำงานร่วมกันหลายคน (Multi-Admin Safe Sync) & ป้องกันรูปหาย
+// =========================================================
+
+// 1. เพิ่มปุ่ม "🔄 ซิงก์ข้อมูลจากแอดมินคนอื่น" บนแถบเครื่องมือด้านล่าง
+const _multiAdminEnable = enableAdminLiveMode;
+enableAdminLiveMode = function () {
+  _multiAdminEnable();
+  const barRight = document.querySelector(".admin-bar-right");
+  if (barRight && !document.getElementById("btn-sync-team")) {
+    barRight.insertAdjacentHTML("afterbegin", `
+      <button id="btn-sync-team" class="btn-bar-action" style="background:#00A6E0; color:#02182e;" onclick="syncFromTeam()" title="ดึงข้อมูลล่าสุดที่แอดมินคนอื่นเพิ่งแก้ไข">
+        🔄 อัปเดตงานเพื่อน
+      </button>
+    `);
+  }
+};
+
+async function syncFromTeam() {
+  const btn = document.getElementById("btn-sync-team");
+  if (btn) btn.textContent = "⏳ กำลังซิงก์...";
+  await loadSavedAdminSettings();
+  if (btn) btn.textContent = "🔄 อัปเดตงานเพื่อน";
+  alert("✅ ดึงข้อมูลและรูปภาพล่าสุดจากระบบกลางเรียบร้อยแล้ว!");
+}
+
+// 2. ปรับฟังก์ชันบันทึกให้ส่งเฉพาะข้อมูลที่แก้ไข ไม่ส่งค่าว่างไปทับรูปภาพของเพื่อน
+saveAllLiveChanges = async function (silent = false) {
+  // ดึงข้อมูลล่าสุดจาก Google Sheets มาก่อน 1 รอบเพื่อรวมข้อมูลไม่ให้ทับของเพื่อน
+  if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL) {
+    try {
+      const checkRes = await fetch(GAS_WEB_APP_URL);
+      const checkData = await checkRes.json();
+      if (checkData.status === "success" && checkData.settings) {
+        // รวมข้อมูลสปอนเซอร์ มาสคอต และแบนเนอร์ที่มีในชีตเข้ากับของเครื่องนี้
+        if (checkData.settings.customCategories && Object.keys(CUSTOM_CATEGORY_ASSETS).length === 0) {
+          CUSTOM_CATEGORY_ASSETS = JSON.parse(checkData.settings.customCategories);
+        }
+        if (checkData.settings.customBanners && Object.keys(CUSTOM_BANNERS_DATA).length === 0) {
+          CUSTOM_BANNERS_DATA = JSON.parse(checkData.settings.customBanners);
+        }
+      }
+    } catch (e) {}
+  }
+
+  const liveTexts = {};
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    liveTexts[el.getAttribute("data-editable")] = el.innerHTML;
+  });
+
+  const payloadSettings = {};
+  if (Object.keys(liveTexts).length > 0) payloadSettings.liveTexts = JSON.stringify(liveTexts);
+
+  const fontVal = document.getElementById("admin-font-select")?.value;
+  if (fontVal) payloadSettings.siteFont = fontVal;
+
+  const scaleVal = document.getElementById("admin-scale-range")?.value;
+  if (scaleVal) payloadSettings.siteScale = scaleVal;
+
+  const targetVal = document.getElementById("admin-countdown-target")?.value;
+  if (targetVal) payloadSettings.target = targetVal;
+
+  const statusVal = document.getElementById("admin-reg-status")?.value;
+  if (statusVal) payloadSettings.status = statusVal;
+
+  const regDateVal = document.getElementById("admin-reg-date-input")?.value.trim();
+  if (regDateVal) payloadSettings.regDate = regDateVal;
+
+  const announceVal = document.getElementById("admin-announcement-input")?.value.trim();
+  if (announceVal !== undefined) payloadSettings.announce = announceVal;
+
+  const bankVal = document.getElementById("admin-bank-info-input")?.value.trim();
+  if (bankVal) payloadSettings.bankInfo = bankVal;
+
+  // แนบข้อมูลรูปภาพเฉพาะเมื่อมีข้อมูลจริง
+  if (SPONSORS_DATA && Object.keys(SPONSORS_DATA).length > 0) {
+    payloadSettings.sponsors = JSON.stringify(SPONSORS_DATA);
+  }
+  if (CUSTOM_CATEGORY_ASSETS && Object.keys(CUSTOM_CATEGORY_ASSETS).length > 0) {
+    payloadSettings.customCategories = JSON.stringify(CUSTOM_CATEGORY_ASSETS);
+  }
+  if (CUSTOM_BANNERS_DATA && Object.keys(CUSTOM_BANNERS_DATA).length > 0) {
+    payloadSettings.customBanners = JSON.stringify(CUSTOM_BANNERS_DATA);
+  }
+  if (CUSTOM_ICONS_DATA && Object.keys(CUSTOM_ICONS_DATA).length > 0) {
+    payloadSettings.customIcons = JSON.stringify(CUSTOM_ICONS_DATA);
+  }
+  if (Object.keys(CUSTOM_PREFIXES).length > 0) {
+    payloadSettings.customPrefixes = JSON.stringify(CUSTOM_PREFIXES);
+  }
+
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(payloadSettings));
+
+  if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveSettings", settings: payloadSettings })
+      });
+      if (!silent) alert("✅ บันทึกและซิงก์ข้อมูลกับทีมแอดมินเรียบร้อยแล้ว!");
+    } catch (err) {
+      if (!silent) alert("⚠️ บันทึกไม่สำเร็จ: " + err.message);
+    }
+  }
+};
+
+// =========================================================
+// ระบบกล่องเครื่องมือปรับแต่งข้อความเฉพาะจุด + ป้องกันสีเพี้ยนตอนวางข้อความ
+// =========================================================
+let activeEditableBlock = null;
+
+// 1. เปิดกล่องเครื่องมือเมื่อแอดมินคลิกแก้ไขข้อความ และบังคับวางข้อความแบบ Plain Text (แก้ปัญหาสีเพี้ยน)
+document.addEventListener("focusin", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const editable = e.target.closest("[data-editable]");
+  if (editable) {
+    activeEditableBlock = editable;
+    const toolbar = document.getElementById("pyrc-text-toolbar");
+    if (toolbar) toolbar.classList.remove("hidden");
+
+    // อ่านค่าขนาดและสีปัจจุบันของกล่องนั้นมาโชว์ในแถบเครื่องมือ
+    const comp = window.getComputedStyle(editable);
+    const sizeInp = document.getElementById("tt-size");
+    if (sizeInp) sizeInp.value = parseInt(comp.fontSize) || 16;
+  }
+});
+
+// ป้องกันการก๊อปปี้ข้อความจากที่อื่นแล้วติดสีฟ้าอ่อนหรือพื้นหลังแปลกๆ มาด้วย
+document.addEventListener("paste", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const editable = e.target.closest("[data-editable]");
+  if (editable) {
+    e.preventDefault();
+    const plainText = (e.clipboardData || window.clipboardData).getData("text/plain");
+    document.execCommand("insertText", false, plainText);
+  }
+});
+
+// 2. ฟังก์ชันปรับรูปแบบข้อความ (ใช้ได้ทั้งแบบคลุมดำบางคำ และปรับทั้งกล่องข้อความ)
+function applyTextFormat(type, val) {
+  if (!activeEditableBlock) return;
+  const sel = window.getSelection();
+  const hasSelection = sel && sel.toString().length > 0 && activeEditableBlock.contains(sel.anchorNode);
+
+  if (type === "clear") {
+    // ล้างแท็กสีและสไตล์ที่เพี้ยนทั้งหมดออก ให้กลับเป็นข้อความสะอาดตามธีมของส่วนนั้น
+    const cleanText = activeEditableBlock.innerText;
+    activeEditableBlock.removeAttribute("style");
+    activeEditableBlock.textContent = cleanText;
+    return;
+  }
+
+  if (type === "bold") {
+    if (hasSelection) {
+      document.execCommand("bold", false, null);
+    } else {
+      const isBold = activeEditableBlock.style.fontWeight === "700";
+      activeEditableBlock.style.setProperty("font-weight", isBold ? "400" : "700", "important");
+    }
+  } else if (type === "light") {
+    activeEditableBlock.style.setProperty("font-weight", "300", "important");
+    activeEditableBlock.querySelectorAll("b, strong").forEach(el => el.style.fontWeight = "300");
+  } else if (type === "italic") {
+    if (hasSelection) {
+      document.execCommand("italic", false, null);
+    } else {
+      const isItalic = activeEditableBlock.style.fontStyle === "italic";
+      activeEditableBlock.style.setProperty("font-style", isItalic ? "normal" : "italic", "important");
+    }
+  } else if (type === "color") {
+    if (hasSelection) {
+      document.execCommand("styleWithCSS", false, true);
+      document.execCommand("foreColor", false, val);
+    } else {
+      activeEditableBlock.style.setProperty("color", val, "important");
+      activeEditableBlock.querySelectorAll("*").forEach(el => el.style.setProperty("color", val, "important"));
+    }
+    const colorInp = document.getElementById("tt-color");
+    if (colorInp) colorInp.value = val;
+  } else if (type === "fontSize") {
+    activeEditableBlock.style.setProperty("font-size", val, "important");
+    activeEditableBlock.querySelectorAll("*").forEach(el => el.style.setProperty("font-size", val, "important"));
+  } else if (type === "fontFamily") {
+    if (val) {
+      activeEditableBlock.style.setProperty("font-family", val, "important");
+      activeEditableBlock.querySelectorAll("*").forEach(el => el.style.setProperty("font-family", val, "important"));
+    } else {
+      activeEditableBlock.style.removeProperty("font-family");
+    }
+  }
+}
+
+// 3. ฟังก์ชันใส่สโตก / ขอบตัวอักษร
+function applyTextStroke() {
+  if (!activeEditableBlock) return;
+  const width = document.getElementById("tt-stroke-width")?.value || "0px";
+  const color = document.getElementById("tt-stroke-color")?.value || "#00447D";
+  if (width === "0px") {
+    activeEditableBlock.style.removeProperty("-webkit-text-stroke");
+  } else {
+    activeEditableBlock.style.setProperty("-webkit-text-stroke", `${width} ${color}`, "important");
+  }
+}
+
+// 4. บันทึกสไตล์เฉพาะจุด (inline style) ลง Google Sheets ด้วย
+const _styleSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const liveStyles = {};
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    const st = el.getAttribute("style");
+    if (st) liveStyles[el.getAttribute("data-editable")] = st;
+  });
+
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.liveStyles = JSON.stringify(liveStyles);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+  await _styleSaveLive(silent);
+};
+
+const _styleApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _styleApplySettings(data);
+  if (data && data.liveStyles) {
+    try {
+      const styles = typeof data.liveStyles === "string" ? JSON.parse(data.liveStyles) : data.liveStyles;
+      Object.keys(styles).forEach(key => {
+        const el = document.querySelector(`[data-editable="${key}"]`);
+        if (el && styles[key]) el.setAttribute("style", styles[key]);
+      });
+    } catch (e) {}
+  }
+};

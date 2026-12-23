@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -224,7 +224,7 @@
     <section id="about" class="page-section" style="padding-top: 0;">
       <!-- ส่วนบน: แบนเนอร์ภาพดอยสุเทพเต็มความกว้าง (แอดมินเปลี่ยนภาพได้) -->
       <div class="about-hero-banner">
-        <img id="img-banner-about" class="hero-banner-bg-img" src="assets/bg-about-banner.jpg" alt="About Banner">
+        <img id="img-banner-about" class="hero-banner-bg-img" src="assets/bg-about-banner.jpg" alt="" onerror="this.style.display='none';">
         <div class="about-banner-overlay"></div>
         <label class="admin-only-ctrl btn-change-banner" title="เปลี่ยนภาพแบนเนอร์หน้า ABOUT">
           + เปลี่ยนภาพแบนเนอร์ <input type="file" accept="image/*" hidden onchange="changeSectionBanner(this, 'bannerAbout', 'img-banner-about')">
@@ -335,7 +335,7 @@
     <section id="categories" class="page-section" style="padding-top: 0;">
       <!-- แบนเนอร์ส่วนบนเต็มความกว้าง (แอดมินเปลี่ยนภาพและแก้ข้อความได้) -->
       <div class="about-hero-banner">
-        <img id="img-banner-categories" class="hero-banner-bg-img" src="assets/bg-about-banner.jpg" alt="Categories Banner">
+        <img id="img-banner-categories" class="hero-banner-bg-img" src="assets/bg-about-banner.jpg" alt="" onerror="this.style.display='none';">
         <div class="about-banner-overlay"></div>
         <label class="admin-only-ctrl btn-change-banner" title="เปลี่ยนภาพแบนเนอร์หน้ากติกา">
           + เปลี่ยนภาพแบนเนอร์ <input type="file" accept="image/*" hidden onchange="changeSectionBanner(this, 'bannerCategories', 'img-banner-categories')">
@@ -958,6 +958,58 @@
     </div>
   </div>
 
+    <!-- กล่องเครื่องมือปรับแต่งข้อความเฉพาะจุด (เด้งขึ้นเฉพาะตอนแอดมินคลิกแก้ข้อความ) -->
+  <div id="pyrc-text-toolbar" class="pyrc-text-toolbar hidden" onmousedown="event.preventDefault();">
+    <select id="tt-font" onchange="applyTextFormat('fontFamily', this.value)" title="ฟอนต์เฉพาะจุดนี้">
+      <option value="">ฟอนต์ (ตามเว็บหลัก)</option>
+      <option value="'Kanit', sans-serif">Kanit</option>
+      <option value="'Chakra Petch', sans-serif">Chakra Petch</option>
+      <option value="'Bai Jamjuree', sans-serif">Bai Jamjuree</option>
+      <option value="'K2D', sans-serif">K2D</option>
+      <option value="'IBM Plex Sans Thai', sans-serif">IBM Plex Sans Thai</option>
+      <option value="'Prompt', sans-serif">Prompt</option>
+      <option value="'Noto Sans Thai', sans-serif">Noto Sans Thai</option>
+      <option value="'Mitr', sans-serif">Mitr</option>
+      <option value="'Athiti', sans-serif">Athiti</option>
+      <option value="'Sarabun', sans-serif">Sarabun</option>
+    </select>
+
+    <div class="tt-group" title="ขนาดตัวอักษร (px)">
+      <span style="font-size:0.75rem; color:#B8C5CF;">ขนาด:</span>
+      <input type="number" id="tt-size" min="10" max="90" value="16" onchange="applyTextFormat('fontSize', this.value + 'px')" style="width:52px; padding:3px 5px;">
+    </div>
+
+    <div class="tt-group">
+      <button type="button" class="tt-btn" onclick="applyTextFormat('bold')" title="ตัวหนา (Bold)"><b>B</b></button>
+      <button type="button" class="tt-btn" onclick="applyTextFormat('light')" title="ตัวบาง (Light)">L</button>
+      <button type="button" class="tt-btn" onclick="applyTextFormat('italic')" title="ตัวเอียง (Italic)"><i>I</i></button>
+    </div>
+
+    <div class="tt-group" title="สีตัวอักษร">
+      <input type="color" id="tt-color" value="#02182e" onchange="applyTextFormat('color', this.value)" style="width:28px; height:26px; padding:0; border:none; cursor:pointer;">
+      <button type="button" class="tt-swatch" style="background:#02182e;" onclick="applyTextFormat('color', '#02182e')" title="สีกรมท่าเข้ม (อ่านง่ายบนพื้นขาว)"></button>
+      <button type="button" class="tt-swatch" style="background:#00447D;" onclick="applyTextFormat('color', '#00447D')" title="Deep Blue"></button>
+      <button type="button" class="tt-swatch" style="background:#00A6E0;" onclick="applyTextFormat('color', '#00A6E0')" title="Cyan"></button>
+      <button type="button" class="tt-swatch" style="background:#39C6F4;" onclick="applyTextFormat('color', '#39C6F4')" title="Light Cyan"></button>
+      <button type="button" class="tt-swatch" style="background:#EDF3F7;" onclick="applyTextFormat('color', '#EDF3F7')" title="ขาวเงิน (อ่านง่ายบนพื้นมืด)"></button>
+    </div>
+
+    <div class="tt-group" title="สโตก / ขอบตัวอักษร">
+      <span style="font-size:0.75rem; color:#B8C5CF;">ขอบ:</span>
+      <select id="tt-stroke-width" onchange="applyTextStroke()" style="width:65px; padding:3px;">
+        <option value="0px">ไม่มี</option>
+        <option value="0.6px">บาง</option>
+        <option value="1.2px">กลาง</option>
+        <option value="2px">หนา</option>
+      </select>
+      <input type="color" id="tt-stroke-color" value="#00447D" onchange="applyTextStroke()" style="width:24px; height:24px; padding:0; border:none; cursor:pointer;" title="สีขอบตัวอักษร">
+    </div>
+
+    <button type="button" class="tt-btn tt-clear" onclick="applyTextFormat('clear')" title="ล้างรูปแบบและสีที่เพี้ยนออก">🧹 ล้างสี</button>
+    <button type="button" class="tt-btn" onclick="document.getElementById('pyrc-text-toolbar').classList.add('hidden')" title="ปิดแถบเครื่องมือ">✕</button>
+  </div>
+
+
   <!-- แถบเครื่องมือแอดมินลอยด้านล่าง (โชว์เฉพาะตอนล็อกอินโหมดแอดมิน) -->
   <div id="admin-floating-bar" class="admin-floating-bar hidden">
     <div class="admin-bar-left">
@@ -1066,7 +1118,7 @@
   </div>
 
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=11"></script>
 </body>
 </html>
 

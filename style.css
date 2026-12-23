@@ -303,7 +303,7 @@ body {
 }
 /* ขนาดโลโก้หลัก Artron Academy */
 .brand-logo img {
-  height: 70px;
+  height: 65px;
   object-fit: contain;
 }
 
@@ -2854,4 +2854,122 @@ body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, 
 /* คงฟอนต์ตัวเลข Orbitron เฉพาะป้ายตัวเลขและชื่ออังกฤษสไตล์ไซไฟ */
 .orbitron-title, .orbitron-text, .pyrc-team-id-pill, .cat-num {
   font-family: 'Orbitron', var(--site-font, 'Kanit', sans-serif) !important;
+}
+
+
+/* ลบขีดเส้นใต้ตัวหนังสือ REGISTER บนแถบเมนูให้เกลี้ยง 100% */
+.nav-link.btn-register-nav,
+.nav-link.btn-register-nav:hover,
+.nav-link.btn-register-nav:focus,
+.nav-link.btn-register-nav.active {
+  text-decoration: none !important;
+  border-bottom: 1.5px solid #39C6F4 !important;
+}
+
+/* =========================================================
+   ปรับแบนเนอร์ส่วนบนของ ABOUT และ CATEGORIES ให้สูงเท่ากัน & ตัวอักษรใหญ่เท่ากันเป๊ะ
+========================================================= */
+.about-hero-banner {
+  min-height: 290px !important;
+  height: 290px !important;
+  background: linear-gradient(135deg, #02182e 0%, #00447D 50%, #003563 100%) !important;
+}
+
+.about-banner-title,
+.cat-banner-title {
+  font-size: clamp(2.1rem, 4.5vw, 3.2rem) !important;
+  font-weight: 900 !important;
+  color: #EDF3F7 !important;
+  letter-spacing: 2px !important;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65) !important;
+  margin-bottom: 8px !important;
+  line-height: 1.15 !important;
+}
+
+.about-banner-sub,
+.cat-banner-sub {
+  font-size: clamp(0.95rem, 2vw, 1.2rem) !important;
+  color: #B8C5CF !important;
+  letter-spacing: 4px !important;
+  font-weight: 600 !important;
+}
+
+/* ซ่อนไอคอนรูปแตกหากยังไม่ได้อัปโหลดภาพแบนเนอร์ */
+.hero-banner-bg-img[src=""],
+.hero-banner-bg-img:not([src]) {
+  display: none !important;
+}
+
+/* =========================================================
+   กล่องเครื่องมือปรับแต่งข้อความเฉพาะจุด (PYRC FLOATING TEXT TOOLBAR)
+========================================================= */
+.pyrc-text-toolbar {
+  position: fixed;
+  top: 76px; /* ลอยอยู่ใต้แถบเมนูด้านบน ใช้งานสะดวกไม่บังข้อความ */
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(2, 24, 46, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid #39C6F4;
+  border-radius: 14px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  z-index: 4500;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 15px rgba(57, 198, 244, 0.4);
+}
+
+.pyrc-text-toolbar select,
+.pyrc-text-toolbar input[type="number"] {
+  background: #00447D !important;
+  color: #EDF3F7 !important;
+  border: 1px solid rgba(57, 198, 244, 0.5) !important;
+  border-radius: 6px !important;
+  font-size: 0.8rem !important;
+  width: auto !important;
+}
+
+.tt-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(115, 136, 153, 0.4);
+}
+
+.tt-btn {
+  background: rgba(0, 109, 170, 0.45);
+  color: #EDF3F7;
+  border: 1px solid rgba(57, 198, 244, 0.45);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.tt-btn:hover {
+  background: #39C6F4;
+  color: #02182e;
+}
+
+.tt-btn.tt-clear {
+  background: rgba(220, 38, 38, 0.3);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+.tt-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tt-swatch:hover {
+  transform: scale(1.2);
 }
