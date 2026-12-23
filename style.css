@@ -303,7 +303,7 @@ body {
 }
 /* ขนาดโลโก้หลัก Artron Academy */
 .brand-logo img {
-  height: 50px;
+  height: 70px;
   object-fit: contain;
 }
 
@@ -2811,4 +2811,47 @@ body.is-admin-mode .about-icon-box::after {
 /* จัดระยะ Footer ให้ไม่ชิดขอบจอเกินไป */
 .footer {
   padding: 35px 30px !important;
+}
+
+/* =========================================================
+   1. ปรับปุ่ม REGISTER บนแถบเมนู (ปกติเป็นกรอบโปร่ง / กดแล้วเป็นสีทึบ ไม่มีขีดใต้)
+========================================================= */
+.nav-link.btn-register-nav::after {
+  display: none !important; /* ลบเส้นขีดด้านล่างที่โผล่ซ้อนออก */
+}
+
+/* สถานะปกติ (ยังไม่ได้กดหน้า REGISTER): เป็นแค่เส้นกรอบขอบสีฟ้า */
+.nav-link.btn-register-nav {
+  background: transparent !important;
+  border: 1.5px solid #39C6F4 !important;
+  color: #39C6F4 !important;
+  box-shadow: none !important;
+  padding: 6px 18px !important;
+  border-radius: 20px !important;
+  transition: all 0.25s ease !important;
+}
+
+.nav-link.btn-register-nav:hover {
+  background: rgba(57, 198, 244, 0.15) !important;
+  box-shadow: 0 0 12px rgba(57, 198, 244, 0.4) !important;
+}
+
+/* สถานะกำลังเปิดหน้า REGISTER (Active): เปลี่ยนเป็นปุ่มสีฟ้าทึบเรืองแสง */
+.nav-link.btn-register-nav.active {
+  background: linear-gradient(90deg, #006DAA, #00A6E0) !important;
+  border-color: #39C6F4 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(57, 198, 244, 0.75) !important;
+}
+
+/* =========================================================
+   2. บังคับให้ทุกส่วนของเว็บเปลี่ยนตามฟอนต์ที่แอดมินเลือก 100%
+========================================================= */
+body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, label, th, td, li {
+  font-family: var(--site-font, 'Kanit', sans-serif) !important;
+}
+
+/* คงฟอนต์ตัวเลข Orbitron เฉพาะป้ายตัวเลขและชื่ออังกฤษสไตล์ไซไฟ */
+.orbitron-title, .orbitron-text, .pyrc-team-id-pill, .cat-num {
+  font-family: 'Orbitron', var(--site-font, 'Kanit', sans-serif) !important;
 }

@@ -2793,3 +2793,66 @@ applySettingsToUI = function (data) {
     }
   } catch (e) {}
 })();
+
+
+// =========================================================
+// แก้ไขระบบฟอนต์ให้เปลี่ยนทันทีและจำค่าถาวร (ไม่รีเซ็ตเมื่อเข้าแอดมินใหม่)
+// =========================================================
+
+// 1. บังคับเปลี่ยนฟอนต์ทั้งหน้าเว็บทันที
+applyFontDirectly = function (fontVal) {
+  if (!fontVal) return;
+  document.documentElement.style.setProperty("--site-font", fontVal);
+  document.body.style.setProperty("font-family", fontVal, "important");
+
+  const sel = document.getElementById("admin-font-select");
+  if (sel && sel.value !== fontVal) {
+    sel.value = fontVal;
+  }
+};
+
+// 2. เมื่อกดเปลี่ยนฟอนต์ในแถบแอดมิน -> บันทึกลงเครื่องและส่งขึ้น Google Sheets ทันที
+changeSiteFont = async function (fontVal) {
+  if (!fontVal) return;
+  applyFontDirectly(fontVal);
+
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.siteFont = fontVal;
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+  if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveSettings", settings: baseSettings })
+      });
+    } catch (err) {
+      console.error("Save font failed:", err);
+    }
+  }
+};
+
+// 3. ป้องกันการกดบันทึกส่วนอื่นแล้วทำค่าฟอนต์หาย
+const _preserveFontSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const currentFont = document.getElementById("admin-font-select")?.value || document.documentElement.style.getPropertyValue("--site-font") || "'Kanit', sans-serif";
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.siteFont = currentFont;
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+  await _preserveFontSaveLive(silent);
+};
+
+// 4. เมื่อเปิดโหมดแอดมินใหม่ ให้ดึงค่าฟอนต์ที่เคยเลือกไว้มาแสดงในช่อง Select ให้ตรงกันเสมอ
+const _preserveFontEnableAdmin = enableAdminLiveMode;
+enableAdminLiveMode = function () {
+  _preserveFontEnableAdmin();
+  const raw = localStorage.getItem("pyrc_admin_settings");
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed.siteFont) applyFontDirectly(parsed.siteFont);
+    } catch (e) {}
+  }
+};
