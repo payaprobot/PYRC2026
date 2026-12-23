@@ -3829,3 +3829,56 @@ applySettingsToUI = function (data) {
     }
   }
 };
+
+// =========================================================
+// แก้ไขระบบปรับขนาดรูปภาพ: คลิกที่ตัวรูป = ปรับขนาด | คลิกป้าย 📷 เปลี่ยนรูป = อัปโหลดใหม่
+// =========================================================
+
+// 1. ปิดการเด้งเลือกไฟล์เวลาคลิกที่ตัวรูปถ้วย/เหรียญ (ให้คลิกที่ป้าย 📷 เปลี่ยนรูป ด้านล่างแทน)
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".award-upload-slot").forEach(slot => {
+    const origClick = slot.getAttribute("onclick");
+    if (origClick) {
+      slot.removeAttribute("onclick"); // ถอดคำสั่งเปิดเลือกไฟล์ออกจากตัวรูป
+      const match = origClick.match(/'([^']+)'/);
+      if (match && match[1]) {
+        const iconKey = match[1];
+        // สร้างปุ่มกดเปลี่ยนรูปแยกต่างหากใต้รูปภาพ
+        slot.insertAdjacentHTML("afterend", `
+          <div class="admin-only-ctrl" style="margin-top:6px; justify-content:center;">
+            <button type="button" class="btn-change-img-overlay" onclick="triggerCustomIconUpload('${iconKey}')">
+              📷 เปลี่ยนรูป
+            </button>
+          </div>
+        `);
+      }
+    }
+  });
+});
+
+// 2. อัปเกรดระบบปรับขนาดภาพให้ทำงานกับรูปทุกตัว (รวมถึงถ้วยรางวัล เหรียญ และไอคอน)
+applyScaleStyleToImage = function (img, pct) {
+  if (!img) return;
+  const numPct = Number(pct) || 100;
+  if (numPct === 100) {
+    img.removeAttribute("data-custom-scaled");
+    img.style.removeProperty("width");
+    img.style.removeProperty("height");
+    img.style.removeProperty("zoom");
+  } else {
+    img.setAttribute("data-custom-scaled", "true");
+    // คำนวณความกว้างใหม่จากขนาดพื้นฐานของรูปนั้นๆ (ค่าเริ่มต้นฐาน 110px สำหรับถ้วย/เหรียญ หรือขนาดจริงของรูป)
+    if (!img.dataset.baseWidth) {
+      const rect = img.getBoundingClientRect();
+      img.dataset.baseWidth = rect.width > 20 ? Math.round(rect.width) : 110;
+    }
+    const newWidth = Math.round(Number(img.dataset.baseWidth) * (numPct / 100));
+    img.style.setProperty("width", newWidth + "px", "important");
+    img.style.setProperty("height", "auto", "important");
+  }
+};
+
+// ซ่อนป้าย ::after ตัวซ้ำบนกล่องถ้วย/เหรียญ (เพราะสร้างปุ่มจริงให้แล้ว)
+const _fixAwardStyle = document.createElement("style");
+_fixAwardStyle.textContent = `body.is-admin-mode .award-upload-slot::after { display: none !important; }`;
+document.head.appendChild(_fixAwardStyle);

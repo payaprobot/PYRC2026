@@ -3152,3 +3152,23 @@ body.is-admin-mode img.pyrc-resizable-active {
   text-decoration: none;
   cursor: pointer;
 }
+
+/* =========================================================
+   ปลดล็อกกรอบบีบรูปภาพ เพื่อให้แอดมินขยาย-ย่อรูปถ้วย เหรียญ และโลโก้ได้อิสระ
+========================================================= */
+.medal-circle {
+  height: auto !important;
+  min-height: 95px !important;
+}
+
+.trophy-icon-box,
+.award-upload-slot {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+/* เมื่อรูปภาพถูกขยายด้วยตัวปรับขนาด ให้แสดงขนาดเต็มไม่โดน max-height บีบ */
+img[data-custom-scaled="true"] {
+  max-width: none !important;
+  max-height: none !important;
+}
