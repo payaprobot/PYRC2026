@@ -725,7 +725,7 @@ function injectAdminInlineButtons() {
   if (heroBox) {
     heroBox.insertAdjacentHTML("beforeend", `
       <label class="admin-only-ctrl btn-change-img-overlay" style="position:absolute; bottom:-10px; left:65px;">
-        📷 เปลี่ยนโลโก้งาน <input type="file" accept="image/*" hidden onchange="uploadAndReplaceImage(this, '.hero-logo-img', 'Logos', 'logo_pyrc')">
+        เปลี่ยนโลโก้งาน <input type="file" accept="image/*" hidden onchange="uploadAndReplaceImage(this, '.hero-logo-img', 'Logos', 'logo_pyrc')">
       </label>
     `);
   }
