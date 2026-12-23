@@ -2991,7 +2991,7 @@ body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, 
 }
 
 .pyrc-locked-by-peer::before {
-  content: '🔒 เพื่อนแอดมินกำลังแก้ไขจุดนี้อยู่...';
+  content: 'เพื่อนแอดมินกำลังแก้ไขจุดนี้อยู่...';
   position: absolute;
   top: -26px;
   left: 0;
@@ -3063,7 +3063,7 @@ body.is-admin-mode .award-upload-slot:hover {
 }
 
 body.is-admin-mode .award-upload-slot::after {
-  content: '📷 เปลี่ยนรูป';
+  content: 'เปลี่ยนรูป';
   position: absolute;
   bottom: -10px;
   background: #00447D;
@@ -3080,4 +3080,75 @@ body.is-admin-mode .award-upload-slot::after {
 .orbitron-title, .orbitron-text, .pyrc-team-id-pill, .cat-num,
 .flip-top span, .flip-bottom span, .flip-leaf-front span, .flip-leaf-back span {
   font-family: var(--site-font, 'Kanit', sans-serif) !important;
+}
+
+/* =========================================================
+   กล่องเครื่องมือปรับขนาดรูปภาพ (IMAGE RESIZER) & ปุ่มลิงก์สปอนเซอร์
+========================================================= */
+.pyrc-img-resizer-bar {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(2, 24, 46, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid #39C6F4;
+  border-radius: 14px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 4600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 0 15px rgba(57, 198, 244, 0.45);
+  color: #EDF3F7;
+  font-size: 0.85rem;
+}
+
+.pyrc-img-resizer-bar input[type="range"] {
+  width: 140px;
+  cursor: pointer;
+}
+
+/* ไฮไลต์รูปภาพที่แอดมินกำลังเลือกปรับขนาด */
+body.is-admin-mode img.pyrc-resizable-active {
+  outline: 2px dashed #39C6F4 !important;
+  outline-offset: 4px !important;
+}
+
+/* ปุ่มฝังลิงก์เว็บไซต์มุมซ้ายบนของโลโก้สปอนเซอร์ */
+.btn-link-sponsor {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #00447D;
+  color: #39C6F4;
+  border: 1.5px solid #39C6F4;
+  font-size: 0.8rem;
+  cursor: pointer;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  transition: 0.2s;
+}
+
+.btn-link-sponsor.has-link {
+  background: #00A6E0;
+  color: #02182e;
+  box-shadow: 0 0 10px rgba(57, 198, 244, 0.8);
+}
+
+.btn-link-sponsor:hover {
+  transform: scale(1.12);
+}
+
+/* ลิงก์ครอบโลโก้สปอนเซอร์สำหรับผู้เข้าชม */
+.sponsor-web-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
 }

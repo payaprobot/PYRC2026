@@ -3529,3 +3529,303 @@ try {
     }
   }
 } catch (e) {}
+
+
+// =========================================================
+// ระบบปรับขนาดรูปภาพทุกตัว (30% - 200%) & ฝังลิงก์เว็บไซต์สปอนเซอร์
+// =========================================================
+let CUSTOM_IMAGE_SCALES = {}; // เก็บค่าขนาด (%) ของรูปภาพแต่ละตัว
+let selectedResizableImg = null;
+let selectedResizableKey = "";
+
+// 1. สร้างกล่องเครื่องมือปรับขนาดรูปภาพลอยด้านบน (แสดงเมื่อแอดมินคลิกที่รูปภาพ)
+function ensureImageResizerToolbar() {
+  if (document.getElementById("pyrc-img-resizer-bar")) return;
+  document.body.insertAdjacentHTML("beforeend", `
+    <div id="pyrc-img-resizer-bar" class="pyrc-img-resizer-bar hidden">
+      <span style="color:#39C6F4; font-weight:700;">🖼️ ปรับขนาดภาพ:</span>
+      <input type="range" id="img-scale-slider" min="30" max="200" value="100" oninput="applySelectedImgScale(this.value)">
+      <span id="img-scale-label" style="min-width:44px; font-weight:700;">100%</span>
+      <button type="button" class="tt-btn" onclick="applySelectedImgScale(100)" title="รีเซ็ตขนาดเดิม">100%</button>
+      <button type="button" class="tt-btn" onclick="closeImageResizerBar()" title="ปิดแถบปรับขนาด">✕</button>
+    </div>
+  `);
+}
+
+function closeImageResizerBar() {
+  const bar = document.getElementById("pyrc-img-resizer-bar");
+  if (bar) bar.classList.add("hidden");
+  if (selectedResizableImg) selectedResizableImg.classList.remove("pyrc-resizable-active");
+  selectedResizableImg = null;
+  selectedResizableKey = "";
+}
+
+// ระบุรหัสเฉพาะของรูปภาพแต่ละตัวในเว็บ
+function getUniqueImageKey(img) {
+  if (!img) return "";
+  if (img.id) return "id_" + img.id;
+  if (img.classList.contains("hero-logo-img")) return "cls_hero_logo";
+  if (img.closest("#brand-logo")) return "cls_brand_logo";
+  if (img.closest(".about-venue-logo")) return "cls_payap_logo";
+  if (img.dataset.spKey) return img.dataset.spKey;
+  return "";
+}
+
+// ดักจับการคลิกที่รูปภาพขณะอยู่ในโหมดแอดมิน เพื่อเปิดแถบปรับขนาดทันที
+document.addEventListener("click", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const img = e.target.closest("img");
+  // ยกเว้นภาพแบนเนอร์เต็มจอที่ไม่ต้องย่อขยาย
+  if (!img || img.classList.contains("hero-banner-bg-img")) return;
+
+  const key = getUniqueImageKey(img);
+  if (!key) return;
+
+  // ป้องกันการเด้งเปิดหน้าต่างกติกาหรือเปิดลิงก์สปอนเซอร์ตอนกำลังคลิกปรับขนาดรูปในโหมดแอดมิน
+  if (img.closest(".category-card") || img.closest(".sponsor-item-wrap")) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  ensureImageResizerToolbar();
+  if (selectedResizableImg) selectedResizableImg.classList.remove("pyrc-resizable-active");
+
+  selectedResizableImg = img;
+  selectedResizableKey = key;
+  img.classList.add("pyrc-resizable-active");
+
+  const currentPct = CUSTOM_IMAGE_SCALES[key] || 100;
+  document.getElementById("img-scale-slider").value = currentPct;
+  document.getElementById("img-scale-label").textContent = currentPct + "%";
+  document.getElementById("pyrc-img-resizer-bar").classList.remove("hidden");
+}, true);
+
+// ปรับขนาดภาพทันทีที่เลื่อนแถบ + บันทึกลงระบบ
+function applySelectedImgScale(val) {
+  const pct = Number(val) || 100;
+  const slider = document.getElementById("img-scale-slider");
+  const label = document.getElementById("img-scale-label");
+  if (slider) slider.value = pct;
+  if (label) label.textContent = pct + "%";
+
+  if (selectedResizableImg && selectedResizableKey) {
+    CUSTOM_IMAGE_SCALES[selectedResizableKey] = pct;
+    applyScaleStyleToImage(selectedResizableImg, pct);
+  }
+}
+
+function applyScaleStyleToImage(img, pct) {
+  if (!img) return;
+  if (!pct || Number(pct) === 100) {
+    img.style.removeProperty("transform");
+    img.style.removeProperty("zoom");
+  } else {
+    // ใช้ zoom เพื่อปรับขนาดจริงโดยไม่ทับเอฟเฟกต์ลอยตัว (floatAnim) และไม่ล้นกรอบ
+    img.style.setProperty("zoom", (pct / 100).toFixed(2), "important");
+  }
+}
+
+function applyAllSavedImageScales() {
+  document.querySelectorAll("img").forEach(img => {
+    const key = getUniqueImageKey(img);
+    if (key && CUSTOM_IMAGE_SCALES[key]) {
+      applyScaleStyleToImage(img, CUSTOM_IMAGE_SCALES[key]);
+    }
+  });
+}
+
+// 2. อัปเกรดสปอนเซอร์ให้ฝังลิงก์เว็บไซต์ได้ (ปุ่ม 🔗 สำหรับแอดมิน / คลิกเปิดเว็บสำหรับคนทั่วไป)
+function editSponsorLink(tier, index) {
+  const sp = SPONSORS_DATA[tier]?.[index];
+  if (!sp) return;
+  const currentUrl = sp.link || "";
+  const newUrl = prompt(`🔗 ใส่ลิงก์เว็บไซต์หรือเพจของสปอนเซอร์ "${sp.name}"\n(เว้นว่างหากต้องการลบลิงก์ออก):`, currentUrl);
+  if (newUrl === null) return; // กดยกเลิก
+
+  const trimmed = newUrl.trim();
+  if (trimmed && !trimmed.startsWith("http://") && !trimmed.startsWith("https://")) {
+    sp.link = "https://" + trimmed;
+  } else {
+    sp.link = trimmed;
+  }
+
+  renderAllSponsors();
+  saveAllLiveChanges(true);
+  alert(sp.link ? `✅ ฝังลิงก์เว็บไซต์ให้ "${sp.name}" เรียบร้อยแล้ว!` : "🗑️ ลบลิงก์เว็บไซต์ออกแล้ว");
+}
+
+// เขียนทับ renderAllSponsors เพื่อแสดงปุ่ม 🔗 และครอบลิงก์เมื่อมี URL
+renderAllSponsors = function () {
+  const tiers = [
+    { key: "premium-gold", label: "PREMIUM GOLD" },
+    { key: "premium", label: "PREMIUM" },
+    { key: "gold", label: "GOLD" },
+    { key: "silver", label: "SILVER" }
+  ];
+
+  tiers.forEach(t => {
+    const grid = document.getElementById("sponsor-" + t.key);
+    if (!grid) return;
+    const list = SPONSORS_DATA[t.key] || [];
+
+    if (list.length === 0) {
+      grid.innerHTML = `
+        <div class="sponsor-tier-box">
+          <p class="sponsor-empty-text">ยังไม่มีผู้สนับสนุน</p>
+          <label class="admin-only-ctrl btn-add-sponsor-circle" title="เพิ่มสปอนเซอร์ในระดับ ${t.label}">
+            + <input type="file" accept="image/*" hidden onchange="addSponsorDirect(this, '${t.key}')">
+          </label>
+        </div>
+      `;
+    } else {
+      const itemsHtml = list.map((sp, idx) => {
+        const spKey = `sp_${t.key}_${idx}`;
+        const hasLink = sp.link && sp.link.startsWith("http");
+        const imgTag = `<img data-sp-key="${spKey}" src="${sp.url}" alt="${sp.name}">`;
+        const contentHtml = hasLink
+          ? `<a href="${sp.link}" target="_blank" rel="noopener noreferrer" class="sponsor-web-link" title="เยี่ยมชมเว็บไซต์ ${sp.name}">${imgTag}</a>`
+          : imgTag;
+
+        return `
+          <div class="sponsor-item-wrap">
+            <button type="button" class="admin-only-ctrl btn-link-sponsor ${hasLink ? "has-link" : ""}" onclick="event.stopPropagation(); editSponsorLink('${t.key}', ${idx})" title="${hasLink ? "แก้ไขลิงก์: " + sp.link : "ฝังลิงก์เว็บไซต์สปอนเซอร์"}">🔗</button>
+            <button type="button" class="admin-only-ctrl btn-del-sponsor" onclick="event.stopPropagation(); removeSponsor('${t.key}', ${idx})" title="ลบสปอนเซอร์นี้">-</button>
+            <div class="sponsor-circle" title="${sp.name}">
+              ${contentHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.innerHTML = `
+        <div class="sponsor-tier-box">
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:20px; align-items:center;">
+            ${itemsHtml}
+            <label class="admin-only-ctrl btn-add-sponsor-circle" title="เพิ่มสปอนเซอร์ในระดับ ${t.label}">
+              + <input type="file" accept="image/*" hidden onchange="addSponsorDirect(this, '${t.key}')">
+            </label>
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  applyAllSavedImageScales();
+};
+
+// คงขนาดภาพมาสคอตไว้เสมอเมื่อมีการวาดการ์ดกติกาใหม่
+const _scaleRenderCat = renderCategories;
+renderCategories = function () {
+  _scaleRenderCat();
+  applyAllSavedImageScales();
+};
+
+// ปิดแถบปรับขนาดรูปเมื่อออกจากโหมดแอดมิน
+const _scaleDisableAdmin = disableAdminLiveMode;
+disableAdminLiveMode = function () {
+  closeImageResizerBar();
+  _scaleDisableAdmin();
+};
+
+// 3. เชื่อมการบันทึกและโหลดค่าขนาดรูปภาพทั้งหมดกับ Google Sheets
+const _imgScaleSaveLive = saveAllLiveChanges;
+saveAllLiveChanges = async function (silent = false) {
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.customImageScales = JSON.stringify(CUSTOM_IMAGE_SCALES);
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+  await _imgScaleSaveLive(silent);
+};
+
+const _imgScaleApplySettings = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _imgScaleApplySettings(data);
+  if (data && data.customImageScales) {
+    try {
+      CUSTOM_IMAGE_SCALES = typeof data.customImageScales === "string"
+        ? JSON.parse(data.customImageScales)
+        : data.customImageScales;
+    } catch (e) {}
+  }
+  applyAllSavedImageScales();
+};
+
+// =========================================================
+// แก้ไขภาพแบนเนอร์ส่วนบน (ABOUT & CATEGORIES) ให้แสดงผลและบันทึก 100%
+// =========================================================
+
+// 1. ฟังก์ชันสั่งแสดงภาพแบนเนอร์และซ่อนพื้นหลังสีทึบทับ
+function showBannerImageOnScreen(imgId, imgUrl) {
+  const imgEl = document.getElementById(imgId);
+  if (imgEl && imgUrl) {
+    imgEl.src = imgUrl;
+    imgEl.style.setProperty("display", "block", "important");
+    imgEl.removeAttribute("onerror");
+  }
+}
+
+// 2. เขียนทับ changeSectionBanner ให้เปิดแสดงผลภาพทันที + บังคับส่งลง Google Sheets ทันที
+changeSectionBanner = async function (input, bannerKey, imgElementId) {
+  if (!input.files || !input.files[0]) return;
+  try {
+    // บีบอัดภาพแนวยาวให้กว้างสูงสุด 950px เพื่อไม่ให้เกินลิมิต 50,000 ตัวอักษรของ Google Sheets
+    const embeddedUrl = await createEmbeddableLogo(input.files[0], 950);
+
+    if (bannerKey === "qrLineImg") {
+      CUSTOM_BANNERS_DATA[bannerKey] = embeddedUrl;
+      const lineImg = document.querySelector("#thankyou-modal .qr-image-box img");
+      if (lineImg) {
+        lineImg.src = embeddedUrl;
+        lineImg.style.display = "inline-block";
+        if (lineImg.nextElementSibling) lineImg.nextElementSibling.style.display = "none";
+      }
+    } else {
+      CUSTOM_BANNERS_DATA[bannerKey] = embeddedUrl;
+      showBannerImageOnScreen(imgElementId, embeddedUrl);
+    }
+
+    // บันทึกลง LocalStorage และส่งตรงขึ้น Google Sheets แท็บ Settings ทันที
+    const existingRaw = localStorage.getItem("pyrc_admin_settings");
+    const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+    baseSettings.customBanners = JSON.stringify(CUSTOM_BANNERS_DATA);
+    localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+    if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL) {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "saveSettings",
+          settings: { customBanners: JSON.stringify(CUSTOM_BANNERS_DATA) }
+        })
+      });
+    }
+
+    alert("✅ เปลี่ยนและบันทึกภาพแบนเนอร์เรียบร้อยแล้ว!");
+  } catch (err) {
+    alert("⚠️ เปลี่ยนภาพแบนเนอร์ไม่สำเร็จ: " + err.message);
+  }
+  input.value = "";
+};
+
+// 3. ตอนโหลดหน้าเว็บ ให้ดึงภาพแบนเนอร์ล่าสุดมาสั่งแสดงผลทันที
+const _fixBannerApply = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _fixBannerApply(data);
+  if (data && data.customBanners) {
+    try {
+      CUSTOM_BANNERS_DATA = typeof data.customBanners === "string"
+        ? JSON.parse(data.customBanners)
+        : data.customBanners;
+
+      if (CUSTOM_BANNERS_DATA.bannerAbout) {
+        showBannerImageOnScreen("img-banner-about", CUSTOM_BANNERS_DATA.bannerAbout);
+      }
+      if (CUSTOM_BANNERS_DATA.bannerCategories) {
+        showBannerImageOnScreen("img-banner-categories", CUSTOM_BANNERS_DATA.bannerCategories);
+      }
+    } catch (e) {
+      console.error("Load banner error:", e);
+    }
+  }
+};
