@@ -2734,3 +2734,62 @@ applySettingsToUI = function (data) {
     } catch (e) {}
   }
 };
+
+// =========================================================
+// แก้ไขระบบฟอนต์ให้เปลี่ยนปุ๊บซิงก์ลง Google Sheets ปั๊บ (ไม่เด้งกลับฟอนต์เก่า)
+// =========================================================
+
+// 1. ฟังก์ชันเปลี่ยนฟอนต์ทั้งเว็บ (ใช้ได้ทั้งภาษาไทยและภาษาอังกฤษ)
+function applyFontDirectly(fontVal) {
+  if (!fontVal) return;
+  document.documentElement.style.setProperty("--site-font", fontVal);
+  document.body.style.fontFamily = fontVal;
+
+  // อัปเดตตัวเลือกในแถบแอดมินให้ตรงกัน
+  const sel = document.getElementById("admin-font-select");
+  if (sel) sel.value = fontVal;
+}
+
+// 2. เมื่อแอดมินกดเปลี่ยนฟอนต์ในกล่องด้านล่าง -> เปลี่ยนทันที + บันทึกลงเครื่อง + ส่งขึ้น Google Sheets อัตโนมัติ
+changeSiteFont = async function (fontVal) {
+  if (!fontVal) return;
+  applyFontDirectly(fontVal);
+
+  // อัปเดตใน LocalStorage ทันที
+  const existingRaw = localStorage.getItem("pyrc_admin_settings");
+  const baseSettings = existingRaw ? JSON.parse(existingRaw) : {};
+  baseSettings.siteFont = fontVal;
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(baseSettings));
+
+  // ส่งไปบันทึกลง Google Sheets แท็บ Settings ทันที (ไม่รอให้กดปุ่มบันทึกทั้งหมด)
+  if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "saveSettings", settings: baseSettings })
+      });
+    } catch (err) {
+      console.error("Auto-save font error:", err);
+    }
+  }
+};
+
+// 3. บังคับดึงฟอนต์ล่าสุดจาก Google Sheets มาแสดงทับเสมอเมื่อโหลดหน้าเว็บ
+const _strictFontApply = applySettingsToUI;
+applySettingsToUI = function (data) {
+  _strictFontApply(data);
+  if (data && data.siteFont) {
+    applyFontDirectly(data.siteFont);
+  }
+};
+
+// โหลดฟอนต์ที่จำไว้ทันทีตั้งแต่เปิดหน้าเว็บ (ไม่ต้องรอโหลดชีตเสร็จ)
+(function initInstantFont() {
+  try {
+    const raw = localStorage.getItem("pyrc_admin_settings");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.siteFont) applyFontDirectly(parsed.siteFont);
+    }
+  } catch (e) {}
+})();
