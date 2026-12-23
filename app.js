@@ -3206,3 +3206,188 @@ applyTextStroke = function () {
   }
 };
 
+// =========================================================
+// แก้ปัญหา Failed to fetch + ระบบล็อกจุดแก้ไข & อัปเดตเรียลไทม์ทุก 6 วินาที
+// =========================================================
+const MY_ADMIN_SESSION_ID = "admin_" + Math.random().toString(36).substring(2, 8);
+let realtimeSyncTimer = null;
+
+// 1. ฟังก์ชันส่งคำสั่งจองล็อก / ปลดล็อกจุดแก้ไขไปยัง Google Sheets
+async function sendFieldLock(lockAction, fieldKey = "") {
+  if (!GAS_WEB_APP_URL || !document.body.classList.contains("is-admin-mode")) return;
+  try {
+    await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // ป้องกัน CORS Failed to fetch
+      body: JSON.stringify({
+        action: "updateLock",
+        lockAction: lockAction,
+        fieldKey: fieldKey,
+        adminId: MY_ADMIN_SESSION_ID
+      })
+    });
+  } catch (e) {}
+}
+
+// จองล็อกทันทีเมื่อแอดมินคลิกเข้าไปพิมพ์ข้อความ
+document.addEventListener("focusin", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const editable = e.target.closest("[data-editable]");
+  if (editable && !editable.classList.contains("pyrc-locked-by-peer")) {
+    const key = editable.getAttribute("data-editable");
+    sendFieldLock("lock", key);
+  }
+});
+
+// ปลดล็อกและบันทึกข้อความนั้นทันทีเมื่อคลิกออกจากกล่องข้อความ
+document.addEventListener("focusout", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const editable = e.target.closest("[data-editable]");
+  if (editable) {
+    sendFieldLock("unlock");
+    saveAllLiveChanges(true); // บันทึกข้อความที่เพิ่งแก้ขึ้นระบบกลางอัตโนมัติ
+  }
+});
+
+// 2. แสดงกรอบทึบห้ามแก้ไขบนจุดที่เพื่อนแอดมินคนอื่นกำลังทำอยู่
+function renderPeerLocks(activeLocks) {
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    const key = el.getAttribute("data-editable");
+    const lockInfo = activeLocks ? activeLocks[key] : null;
+    if (lockInfo && lockInfo.adminId !== MY_ADMIN_SESSION_ID) {
+      el.classList.add("pyrc-locked-by-peer");
+      el.removeAttribute("contenteditable");
+    } else {
+      el.classList.remove("pyrc-locked-by-peer");
+      if (document.body.classList.contains("is-admin-mode")) {
+        el.setAttribute("contenteditable", "true");
+      }
+    }
+  });
+}
+
+// 3. ระบบดึงข้อมูลอัปเดตจากทีมแอดมินอัตโนมัติทุก 6 วินาที (Real-time Auto-Sync)
+function startRealtimeAdminSync() {
+  if (realtimeSyncTimer) clearInterval(realtimeSyncTimer);
+  realtimeSyncTimer = setInterval(async () => {
+    if (!GAS_WEB_APP_URL || !document.body.classList.contains("is-admin-mode")) return;
+    try {
+      const res = await fetch(GAS_WEB_APP_URL + "?t=" + Date.now());
+      const result = await res.json();
+      if (result.status === "success" && result.settings) {
+        // อัปเดตสถานะการล็อกของเพื่อน
+        if (result.settings.activeLocks) {
+          const locks = typeof result.settings.activeLocks === "string"
+            ? JSON.parse(result.settings.activeLocks)
+            : result.settings.activeLocks;
+          renderPeerLocks(locks);
+        }
+        // อัปเดตข้อความของจุดที่ "เราไม่ได้กำลังพิมพ์อยู่" ให้ตรงกับเพื่อนแบบเรียลไทม์
+        if (result.settings.liveTexts) {
+          const texts = typeof result.settings.liveTexts === "string"
+            ? JSON.parse(result.settings.liveTexts)
+            : result.settings.liveTexts;
+          Object.keys(texts).forEach(key => {
+            const el = document.querySelector(`[data-editable="${key}"]`);
+            if (el && document.activeElement !== el && el.innerHTML !== texts[key]) {
+              el.innerHTML = texts[key];
+            }
+          });
+        }
+      }
+    } catch (e) {}
+  }, 6000);
+}
+
+// 4. แก้ไขฟังก์ชันบันทึก saveAllLiveChanges ให้ไม่เกิด Failed to fetch (แยกส่งขนาดพอดี)
+saveAllLiveChanges = async function (silent = false) {
+  if (!GAS_WEB_APP_URL) return;
+
+  const liveTexts = {};
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    if (!el.classList.contains("pyrc-locked-by-peer")) {
+      liveTexts[el.getAttribute("data-editable")] = el.innerHTML;
+    }
+  });
+
+  const liveStyles = {};
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    const st = el.getAttribute("style");
+    if (st) liveStyles[el.getAttribute("data-editable")] = st;
+  });
+
+  const payloadSettings = {
+    liveTexts: JSON.stringify(liveTexts),
+    liveStyles: JSON.stringify(liveStyles)
+  };
+
+  const fontVal = document.getElementById("admin-font-select")?.value;
+  if (fontVal) payloadSettings.siteFont = fontVal;
+
+  const scaleVal = document.getElementById("admin-scale-range")?.value;
+  if (scaleVal) payloadSettings.siteScale = scaleVal;
+
+  const targetVal = document.getElementById("admin-countdown-target")?.value;
+  if (targetVal) payloadSettings.target = targetVal;
+
+  const statusVal = document.getElementById("admin-reg-status")?.value;
+  if (statusVal) payloadSettings.status = statusVal;
+
+  const regDateVal = document.getElementById("admin-reg-date-input")?.value.trim();
+  if (regDateVal) payloadSettings.regDate = regDateVal;
+
+  const announceVal = document.getElementById("admin-announcement-input")?.value.trim();
+  if (announceVal !== undefined) payloadSettings.announce = announceVal;
+
+  const bankVal = document.getElementById("admin-bank-info-input")?.value.trim();
+  if (bankVal) payloadSettings.bankInfo = bankVal;
+
+  if (SPONSORS_DATA && Object.keys(SPONSORS_DATA).length > 0) {
+    payloadSettings.sponsors = JSON.stringify(SPONSORS_DATA);
+  }
+  if (CUSTOM_CATEGORY_ASSETS && Object.keys(CUSTOM_CATEGORY_ASSETS).length > 0) {
+    payloadSettings.customCategories = JSON.stringify(CUSTOM_CATEGORY_ASSETS);
+  }
+  if (CUSTOM_BANNERS_DATA && Object.keys(CUSTOM_BANNERS_DATA).length > 0) {
+    payloadSettings.customBanners = JSON.stringify(CUSTOM_BANNERS_DATA);
+  }
+  if (CUSTOM_ICONS_DATA && Object.keys(CUSTOM_ICONS_DATA).length > 0) {
+    payloadSettings.customIcons = JSON.stringify(CUSTOM_ICONS_DATA);
+  }
+  if (Object.keys(CUSTOM_PREFIXES).length > 0) {
+    payloadSettings.customPrefixes = JSON.stringify(CUSTOM_PREFIXES);
+  }
+
+  localStorage.setItem("pyrc_admin_settings", JSON.stringify(payloadSettings));
+
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // แก้ปัญหา Failed to fetch บน GitHub Pages
+      body: JSON.stringify({ action: "saveSettings", settings: payloadSettings })
+    });
+    const result = await res.json();
+    if (result.status === "success") {
+      await sendFieldLock("unlock");
+      if (!silent) alert("✅ บันทึกและซิงก์ข้อมูลกับทีมแอดมินเรียบร้อยแล้ว!");
+    } else if (!silent) {
+      alert("⚠️ ระบบแจ้งเตือน: " + (result.message || "ไม่สามารถบันทึกได้"));
+    }
+  } catch (err) {
+    if (!silent) alert("⚠️ บันทึกไม่สำเร็จ: " + err.message);
+  }
+};
+
+// เปิดระบบซิงก์เรียลไทม์ทันทีที่เข้าโหมดแอดมิน และปลดล็อกเมื่อออก
+const _rtEnableAdmin = enableAdminLiveMode;
+enableAdminLiveMode = function () {
+  _rtEnableAdmin();
+  startRealtimeAdminSync();
+};
+
+const _rtDisableAdmin = disableAdminLiveMode;
+disableAdminLiveMode = function () {
+  sendFieldLock("unlock");
+  if (realtimeSyncTimer) clearInterval(realtimeSyncTimer);
+  _rtDisableAdmin();
+};

@@ -2978,3 +2978,33 @@ body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, 
 [data-editable] {
   paint-order: stroke fill;
 }
+
+/* =========================================================
+   ระบบล็อกจุดที่แอดมินคนอื่นกำลังแก้ไข (LIVE COLLABORATION LOCK)
+========================================================= */
+.pyrc-locked-by-peer {
+  position: relative !important;
+  background: rgba(2, 24, 46, 0.78) !important;
+  outline: 2px solid #f59e0b !important;
+  pointer-events: none !important; /* ห้ามคลิกแก้ทับจนกว่าเพื่อนจะทำเสร็จ */
+  user-select: none !important;
+  opacity: 0.75 !important;
+  border-radius: 8px !important;
+}
+
+.pyrc-locked-by-peer::before {
+  content: '🔒 เพื่อนแอดมินกำลังแก้ไขจุดนี้อยู่...';
+  position: absolute;
+  top: -26px;
+  left: 0;
+  background: #f59e0b;
+  color: #02182e;
+  font-family: 'Kanit', sans-serif !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 6px;
+  z-index: 2000;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
