@@ -2973,3 +2973,8 @@ body, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, 
 .tt-swatch:hover {
   transform: scale(1.2);
 }
+
+/* ให้เส้นขอบตัวอักษร (Text Stroke) แสดงผลคมชัดอยู่ด้านนอกตัวหนังสือ */
+[data-editable] {
+  paint-order: stroke fill;
+}

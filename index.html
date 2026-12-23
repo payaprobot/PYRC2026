@@ -7,8 +7,9 @@
   <!-- Google Fonts: Kanit & Orbitron -->
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=11">
+      <link href="https://googleapis.com" rel="stylesheet">
+      <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -959,7 +960,7 @@
   </div>
 
     <!-- กล่องเครื่องมือปรับแต่งข้อความเฉพาะจุด (เด้งขึ้นเฉพาะตอนแอดมินคลิกแก้ข้อความ) -->
-  <div id="pyrc-text-toolbar" class="pyrc-text-toolbar hidden" onmousedown="event.preventDefault();">
+    <div id="pyrc-text-toolbar" class="pyrc-text-toolbar hidden">
     <select id="tt-font" onchange="applyTextFormat('fontFamily', this.value)" title="ฟอนต์เฉพาะจุดนี้">
       <option value="">ฟอนต์ (ตามเว็บหลัก)</option>
       <option value="'Kanit', sans-serif">Kanit</option>
@@ -1015,16 +1016,18 @@
     <div class="admin-bar-left">
       <span class="admin-badge">โหมดแก้ไข (ADMIN)</span>
       <select id="admin-font-select" onchange="changeSiteFont(this.value)" title="เปลี่ยนฟอนต์ทั้งเว็บ">
-        <option value="'Kanit', sans-serif">ฟอนต์: Kanit (ทันสมัย - ค่าเริ่มต้น)</option>
-        <option value="'Chakra Petch', sans-serif">ฟอนต์: Chakra Petch (ไซไฟ / หุ่นยนต์)</option>
-        <option value="'Bai Jamjuree', sans-serif">ฟอนต์: Bai Jamjuree (เทค / เรขาคณิต)</option>
-        <option value="'K2D', sans-serif">ฟอนต์: K2D (โมเดิร์น / คมชัด)</option>
-        <option value="'IBM Plex Sans Thai', sans-serif">ฟอนต์: IBM Plex Sans Thai (โปรเฟสชันนัล)</option>
-        <option value="'Prompt', sans-serif">ฟอนต์: Prompt (กลมมน อ่านง่าย)</option>
-        <option value="'Noto Sans Thai', sans-serif">ฟอนต์: Noto Sans Thai (มาตรฐานสากล)</option>
-        <option value="'Mitr', sans-serif">ฟอนต์: Mitr (เป็นกันเอง)</option>
-        <option value="'Athiti', sans-serif">ฟอนต์: Athiti (โปร่งสบายตา)</option>
-        <option value="'Sarabun', sans-serif">ฟอนต์: Sarabun (ทางการ)</option>
+      
+      <option value="'Kanit', sans-serif">Kanit (ทันสมัย - ค่าเริ่มต้น)</option>
+      <option value="'Chakra Petch', sans-serif">Chakra Petch (ไซไฟ / หุ่นยนต์)</option>
+      <option value="'Bai Jamjuree', sans-serif">Bai Jamjuree (เทค / เรขาคณิต)</option>
+      <option value="'K2D', sans-serif">K2D (โมเดิร์น / คมชัด)</option>
+      <option value="'IBM Plex Sans Thai', sans-serif">IBM Plex Sans Thai (โปรเฟสชันนัล)</option>
+      <option value="'Prompt', sans-serif">Prompt (กลมมน อ่านง่าย)</option>
+      <option value="'Noto Sans Thai', sans-serif">Noto Sans Thai (มาตรฐานสากล)</option>
+      <option value="'Mitr', sans-serif">Mitr (เป็นกันเอง)</option>
+      <option value="'Athiti', sans-serif">Athiti (โปร่งสบายตา)</option>
+      <option value="'Sarabun', sans-serif">Sarabun (ทางการ)</option>
+
       </select>
       <label class="scale-control" title="ปรับขนาดตัวอักษรทั้งเว็บ">
         ขนาดเว็บ: <input type="range" id="admin-scale-range" min="85" max="120" value="100" oninput="changeSiteScale(this.value)">
@@ -1118,7 +1121,7 @@
   </div>
 
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=13"></script>
 </body>
 </html>
 

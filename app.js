@@ -7,7 +7,7 @@ const COMPETITION_DATA = [
   { id: "linetracing", name: "LINE TRACING", emoji: "🛤️", img: "assets/bot-linetracing.png", teamSize: "ประเภทเดี่ยว", divisions: [{ name: "รุ่นประถมศึกษา (Junior)", fee: 900 }, { name: "รุ่นมัธยมศึกษา (Senior)", fee: 900 }], format: "หุ่นยนต์อัตโนมัติวิ่งตามเส้นทางวิบากสู่เส้นชัยให้เร็วที่สุด", size: "ไม่เกิน 20 x 25 ซม. ไม่จำกัดความสูง", scoring: "ตัดสินจากเวลาที่วิ่งเข้าเส้นชัยน้อยที่สุด", pdfUrl: "#", bracketUrl: "" },
   { id: "ringmaster", name: "RINGMASTER", emoji: "⭕", img: "assets/bot-ringmaster.png", teamSize: "ประเภททีม ทีมละ 2 คน", divisions: [{ name: "รุ่น Junior", fee: 1500 }, { name: "รุ่น Advanced", fee: 1800 }], format: "บังคับหุ่นยนต์คีบและวางห่วงลงบนเสาคะแนนภายใน 3 นาที", size: "เริ่มต้นไม่เกิน 25 x 25 x 25 ซม.", scoring: "นับคะแนนตามจำนวนห่วงและระดับความสูงของเสา", pdfUrl: "#", bracketUrl: "" },
   { id: "ros", name: "ROS CHALLENGE", emoji: "⚙️", img: "assets/bot-ros.png", teamSize: "ประเภททีม ทีมละ 2-4 คน", divisions: [{ name: "รุ่นมัธยมปลาย / อาชีวะ / อุดมศึกษา", fee: 1800 }], format: "พัฒนาระบบหุ่นยนต์อัตโนมัติด้วย ROS เพื่อสร้างแผนที่และนำทาง", size: "ไม่เกิน 40 x 40 x 50 ซม.", scoring: "ความแม่นยำของการสร้างแผนที่และการหลบหลีกสิ่งกีดขวาง", pdfUrl: "#", bracketUrl: "" },
-  { id: "aiselfdriving", name: "AI SELF DRIVING CAR", emoji: "🚗", img: "assets/bot-aicar.png", teamSize: "ประเภททีม ทีมละ 2 คน", divisions: [{ name: "รุ่น Open (อายุ 13–22 ปี)", fee: 1800 }], format: "รถยนต์ไร้คนขับประมวลผลภาพด้วย AI ตรวจจับเลนถนนและป้ายจราจร", size: "ฐานล้อมาตรฐาน 1/10 หรือ 1/16", scoring: "ความถูกต้องตามกฎจราจรและความเร็วเข้าเส้นชัย", pdfUrl: "#", bracketUrl: "" }
+  { id: "aiselfdriving", name: "AI SELF DRIVING CAR", emoji: "🚗", img: "assets/bot-aicar.png", teamSize: "ประเภทเดี่ยว", divisions: [{ name: "รุ่น Open (อายุ 13–22 ปี)", fee: 1800 }], format: "รถยนต์ไร้คนขับประมวลผลภาพด้วย AI ตรวจจับเลนถนนและป้ายจราจร", size: "ฐานล้อมาตรฐาน 1/10 หรือ 1/16", scoring: "ความถูกต้องตามกฎจราจรและความเร็วเข้าเส้นชัย", pdfUrl: "#", bracketUrl: "" }
 ];
 
 const SCHEDULE_DATA = {
@@ -1678,8 +1678,8 @@ const CATEGORY_RULES_CONFIG = {
   sumo:          { prefix: "SUMO", min: 1, max: 1, label: "ประเภทเดี่ยว" },
   linetracing:   { prefix: "LINE", min: 1, max: 1, label: "ประเภทเดี่ยว" },
   ringmaster:    { prefix: "RING", min: 2, max: 2, label: "ประเภททีม ทีมละ 2 คน" },
-  ros:           { prefix: "ROS",  min: 1, max: 3, label: "ประเภททีม ทีมละ 2-4 คน" },
-  aiselfdriving: { prefix: "AIDC", min: 1, max: 3, label: "ประเภทเดี่ยว" }
+  ros:           { prefix: "ROS",  min: 2, max: 4, label: "ประเภททีม ทีมละ 2-4 คน" },
+  aiselfdriving: { prefix: "AIDC", min: 1, max: 1, label: "ประเภทเดี่ยว" }
 };
 
 let CUSTOM_PREFIXES = {};
@@ -3091,3 +3091,118 @@ applySettingsToUI = function (data) {
     } catch (e) {}
   }
 };
+
+// =========================================================
+// แก้ไขกล่องเครื่องมือให้เลือกฟอนต์, ปรับขนาด และใส่เส้นขอบตัวอักษรได้ 100%
+// =========================================================
+
+// 1. ป้องกันการคลิกปุ่มในแถบเครื่องมือแล้วเสียโฟกัส แต่เปิดให้คลิก <select> และ <input> ได้ปกติ
+const _toolbarEl = document.getElementById("pyrc-text-toolbar");
+if (_toolbarEl) {
+  _toolbarEl.addEventListener("mousedown", (e) => {
+    const tag = e.target.tagName.toLowerCase();
+    if (tag !== "select" && tag !== "option" && tag !== "input") {
+      e.preventDefault(); // ป้องกันเฉพาะตอนกดปุ่ม B, L, I, สี, ล้างสี
+    }
+  });
+}
+
+// 2. อัปเดตค่าในแถบเครื่องมือ (ฟอนต์, ขนาด, ขอบ) ให้ตรงกับกล่องข้อความที่กำลังคลิก
+document.addEventListener("focusin", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const editable = e.target.closest("[data-editable]");
+  if (editable) {
+    activeEditableBlock = editable;
+    const comp = window.getComputedStyle(editable);
+
+    const sizeInp = document.getElementById("tt-size");
+    if (sizeInp) sizeInp.value = Math.round(parseFloat(comp.fontSize)) || 16;
+
+    const fontSel = document.getElementById("tt-font");
+    if (fontSel) {
+      const inlineFont = editable.style.fontFamily;
+      fontSel.value = inlineFont || "";
+    }
+  }
+});
+
+// 3. เขียนทับ applyTextFormat ให้บังคับเปลี่ยนฟอนต์และขนาดได้อย่างเด็ดขาด
+applyTextFormat = function (type, val) {
+  if (!activeEditableBlock) return;
+  const sel = window.getSelection();
+  const hasSelection = sel && sel.toString().length > 0 && activeEditableBlock.contains(sel.anchorNode);
+
+  if (type === "clear") {
+    const cleanText = activeEditableBlock.innerText;
+    activeEditableBlock.removeAttribute("style");
+    activeEditableBlock.textContent = cleanText;
+    if (document.getElementById("tt-font")) document.getElementById("tt-font").value = "";
+    if (document.getElementById("tt-stroke-width")) document.getElementById("tt-stroke-width").value = "0px";
+    return;
+  }
+
+  if (type === "bold") {
+    if (hasSelection) {
+      document.execCommand("bold", false, null);
+    } else {
+      const isBold = activeEditableBlock.style.fontWeight === "700";
+      activeEditableBlock.style.setProperty("font-weight", isBold ? "400" : "700", "important");
+    }
+  } else if (type === "light") {
+    activeEditableBlock.style.setProperty("font-weight", "300", "important");
+    activeEditableBlock.querySelectorAll("b, strong").forEach(el => el.style.setProperty("font-weight", "300", "important"));
+  } else if (type === "italic") {
+    if (hasSelection) {
+      document.execCommand("italic", false, null);
+    } else {
+      const isItalic = activeEditableBlock.style.fontStyle === "italic";
+      activeEditableBlock.style.setProperty("font-style", isItalic ? "normal" : "italic", "important");
+    }
+  } else if (type === "color") {
+    if (hasSelection) {
+      document.execCommand("styleWithCSS", false, true);
+      document.execCommand("foreColor", false, val);
+    } else {
+      activeEditableBlock.style.setProperty("color", val, "important");
+      activeEditableBlock.querySelectorAll("*").forEach(el => el.style.setProperty("color", val, "important"));
+    }
+    const colorInp = document.getElementById("tt-color");
+    if (colorInp) colorInp.value = val;
+  } else if (type === "fontSize") {
+    const numSize = parseInt(val);
+    if (!isNaN(numSize) && numSize >= 8 && numSize <= 120) {
+      const pxVal = numSize + "px";
+      activeEditableBlock.style.setProperty("font-size", pxVal, "important");
+      activeEditableBlock.querySelectorAll("*").forEach(el => el.style.setProperty("font-size", pxVal, "important"));
+    }
+  } else if (type === "fontFamily") {
+    if (val) {
+      activeEditableBlock.style.setProperty("font-family", val, "important");
+      activeEditableBlock.querySelectorAll("*").forEach(el => el.style.setProperty("font-family", val, "important"));
+    } else {
+      activeEditableBlock.style.removeProperty("font-family");
+      activeEditableBlock.querySelectorAll("*").forEach(el => el.style.removeProperty("font-family"));
+    }
+  }
+};
+
+// 4. เขียนทับ applyTextStroke ให้แสดงเส้นขอบตัวอักษรคมชัด
+applyTextStroke = function () {
+  if (!activeEditableBlock) return;
+  const width = document.getElementById("tt-stroke-width")?.value || "0px";
+  const color = document.getElementById("tt-stroke-color")?.value || "#00447D";
+
+  if (width === "0px") {
+    activeEditableBlock.style.removeProperty("-webkit-text-stroke");
+    activeEditableBlock.querySelectorAll("*").forEach(el => el.style.removeProperty("-webkit-text-stroke"));
+  } else {
+    const strokeRule = `${width} ${color}`;
+    activeEditableBlock.style.setProperty("-webkit-text-stroke", strokeRule, "important");
+    activeEditableBlock.style.setProperty("paint-order", "stroke fill", "important");
+    activeEditableBlock.querySelectorAll("*").forEach(el => {
+      el.style.setProperty("-webkit-text-stroke", strokeRule, "important");
+      el.style.setProperty("paint-order", "stroke fill", "important");
+    });
+  }
+};
+
