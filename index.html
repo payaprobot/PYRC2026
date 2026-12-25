@@ -16,7 +16,7 @@
     });
   </script>
 
-    <link rel="stylesheet" href="style.css?v=21">
+    <link rel="stylesheet" href="style.css?v=22">
   <script>
     try {
       const s = JSON.parse(localStorage.getItem("pyrc_admin_settings") || "{}");
@@ -33,36 +33,45 @@
   </div>
 
   <!-- แถบเมนูหลักด้านบน (Navbar) -->
-  <header class="navbar">
-    <div class="nav-container">
-      <!-- โลโก้ Artron Academy: คลิก 1 ครั้ง = กลับหน้าหลัก | คลิก 2 ครั้ง = เปิดล็อกอินหลังบ้าน -->
-      <div id="brand-logo" class="brand-logo" title="คลิกเพื่อกลับหน้าหลัก">
-        <img src="assets/logo-artron.png" alt="Artron Academy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-        <div class="logo-fallback" style="display:none;">
-          <span class="logo-icon">⚡</span>
-          <div class="logo-text">
-            <strong>ARTRON</strong>
-            <small>ACADEMY</small>
+    <header class="navbar">
+      <div class="nav-container">
+        <div id="brand-logo" class="brand-logo" title="คลิกเพื่อกลับหน้าหลัก">
+          <img src="assets/logo-artron.png" alt="Artron Academy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="logo-fallback" style="display:none;">
+            <span class="logo-icon">⚡</span>
+            <div class="logo-text"><strong>ARTRON</strong><small>ACADEMY</small></div>
           </div>
         </div>
+
+        <!-- ปุ่มเปิดเมนูแบบลิ้นชัก (แสดงเหมือนกันทั้งคอมพิวเตอร์ แท็บเล็ต และมือถือ) -->
+        <button id="mobile-menu-btn" class="drawer-toggle-btn" aria-label="เปิดเมนูหลัก">
+          <span class="drawer-burger-lines"><span></span><span></span><span></span></span>
+          <span class="drawer-btn-label orbitron-text">MENU</span>
+        </button>
+
+        <!-- ฉากหลังเบลอเวลาเปิดลิ้นชัก -->
+        <div id="nav-drawer-backdrop" class="nav-drawer-backdrop" onclick="toggleNavDrawer(false)"></div>
+
+        <!-- ลิ้นชักเมนูสไลด์ด้านขวา -->
+        <nav id="nav-menu" class="nav-drawer">
+          <div class="drawer-header">
+            <span class="orbitron-text" style="color:#39C6F4; font-weight:800; font-size:0.95rem;">PYRC 2027 NAVIGATION</span>
+            <button type="button" class="drawer-close-btn" onclick="toggleNavDrawer(false)">✕</button>
+          </div>
+          <div class="drawer-links-list">
+            <a href="#home" class="nav-link active" data-target="home">HOME</a>
+            <a href="#about" class="nav-link" data-target="about">ABOUT</a>
+            <a href="#categories" class="nav-link" data-target="categories">CATEGORIES</a>
+            <a href="#schedule" class="nav-link" data-target="schedule">SCHEDULE</a>
+            <a href="#award" class="nav-link" data-target="award">AWARD</a>
+            <a href="#results" class="nav-link" data-target="results">RESULTS</a>
+            <a href="#applicants" class="nav-link" data-target="applicants">APPLICANTS</a>
+            <a href="#register" class="nav-link btn-register-nav" data-target="register">REGISTER</a>
+          </div>
+        </nav>
       </div>
+    </header>
 
-      <!-- ปุ่มเมนูมือถือ -->
-      <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
-
-      <!-- รายการเมนูทั้ง 8 เมนูตามแบบ Canva -->
-      <nav id="nav-menu" class="nav-menu">
-        <a href="#home" class="nav-link active" data-target="home">HOME</a>
-        <a href="#about" class="nav-link" data-target="about">ABOUT</a>
-        <a href="#categories" class="nav-link" data-target="categories">CATEGORIES</a>
-        <a href="#schedule" class="nav-link" data-target="schedule">SCHEDULE</a>
-        <a href="#award" class="nav-link" data-target="award">AWARD</a>
-        <a href="#results" class="nav-link" data-target="results">RESULTS</a>
-        <a href="#applicants" class="nav-link" data-target="applicants">APPLICANTS</a>
-        <a href="#register" class="nav-link nav-register-btn" data-target="register">REGISTER</a>
-      </nav>
-    </div>
-  </header>
 
      <!-- ระบบฉากหลังมีชีวิต (ฉากหลัก + ทะเลหมอกไหล + แสงแดดมีชีวิต + กิ่งไม้พุ่มใหญ่ + ใบไม้ปลิว) -->
   <div class="living-bg-wrapper">
@@ -839,10 +848,16 @@
         <h4 class="orbitron-text">   PYRC 2027</h4>
         <p>   Payap Robot Contest — North Thailand Championship 2027<br>27–28 มีนาคม 2570 ณ อาคารสายธารธรรม มหาวิทยาลัยพายัพ</p>
       </div>
-      <div class="footer-line-box">
-        <p>ติดต่อสอบถาม / เข้ากลุ่ม LINE OpenChat</p>
-        <button class="btn-outline-sm" onclick="openThankYouModal()">เปิด QR Code กลุ่ม LINE OpenChat</button>
+            <div class="footer-line-box">
+        <p>ติดต่อสอบถาม / เข้ากลุ่มผู้เข้าแข่งขัน</p>
+        <button type="button" class="btn-line-official" onclick="openThankYouModal()" title="เปิด QR Code กลุ่ม LINE OpenChat">
+          <svg class="line-official-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+          </svg>
+          <span>LINE OpenChat</span>
+        </button>
       </div>
+
     </div>
   </footer>
 
@@ -1187,7 +1202,7 @@
   </div>
 
   <!-- เชื่อมต่อไฟล์ JavaScript และปิดท้ายเอกสาร HTML -->
-    <script src="app.js?v=21"></script>
+    <script src="app.js?v=22"></script>
 </body>
 </html>
 

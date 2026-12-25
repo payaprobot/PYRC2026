@@ -3882,3 +3882,108 @@ applyScaleStyleToImage = function (img, pct) {
 const _fixAwardStyle = document.createElement("style");
 _fixAwardStyle.textContent = `body.is-admin-mode .award-upload-slot::after { display: none !important; }`;
 document.head.appendChild(_fixAwardStyle);
+
+// =========================================================
+// 1. ระบบลิ้นชักเมนู (Slide-out Drawer) & 2. ระบบล็อกแอดมินร่วมกัน 100%
+// =========================================================
+
+function toggleNavDrawer(forceState) {
+  const drawer = document.getElementById("nav-menu");
+  const backdrop = document.getElementById("nav-drawer-backdrop");
+  if (!drawer) return;
+
+  const isOpen = typeof forceState === "boolean" ? forceState : !drawer.classList.contains("open");
+  drawer.classList.toggle("open", isOpen);
+  if (backdrop) backdrop.classList.toggle("open", isOpen);
+  document.body.style.overflow = isOpen ? "hidden" : "";
+}
+
+// เชื่อมปุ่ม Hamburger ให้เปิดลิ้นชักและปิดอัตโนมัติเมื่อเลือกหน้า
+document.addEventListener("DOMContentLoaded", () => {
+  const menuBtn = document.getElementById("mobile-menu-btn");
+  if (menuBtn) {
+    menuBtn.onclick = (e) => {
+      e.stopPropagation();
+      toggleNavDrawer();
+    };
+  }
+  document.querySelectorAll(".nav-drawer .nav-link").forEach(link => {
+    link.addEventListener("click", () => toggleNavDrawer(false));
+  });
+});
+
+// อัปเกรดระบบล็อกจุดแก้ไขของแอดมินหลายคนให้แม่นยำและปลดล็อกเมื่อปิดหน้าต่าง
+sendFieldLock = async function (lockAction, fieldKey = "") {
+  if (!GAS_WEB_APP_URL || !document.body.classList.contains("is-admin-mode")) return;
+  try {
+    await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      keepalive: true, // ส่งคำสั่งปลดล็อกสำเร็จแม้แอดมินจะกดปิดแท็บเบราว์เซอร์ทันที
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "updateLock",
+        lockAction: lockAction,
+        fieldKey: fieldKey,
+        adminId: MY_ADMIN_SESSION_ID
+      })
+    });
+  } catch (e) {}
+};
+
+// ล็อกจุดที่กำลังปรับขนาดรูปภาพด้วย เพื่อไม่ให้แอดมิน 2 คนย่อขยายรูปเดียวกันชนกัน
+const _lockImgClick = document.addEventListener("click", (e) => {
+  if (!document.body.classList.contains("is-admin-mode")) return;
+  const img = e.target.closest("img");
+  if (img && selectedResizableKey) {
+    sendFieldLock("lock", "img_" + selectedResizableKey);
+  }
+});
+
+// ปลดล็อกอัตโนมัติเมื่อแอดมินปิดแท็บหรือออกจากหน้าเว็บ
+window.addEventListener("beforeunload", () => {
+  if (document.body.classList.contains("is-admin-mode")) {
+    sendFieldLock("unlock");
+  }
+});
+
+// เร่งจังหวะตรวจสอบสถานะล็อกของทีมแอดมินเป็นทุก 3.5 วินาที เพื่อป้องกันการกดชนกันแบบเรียลไทม์
+startRealtimeAdminSync = function () {
+  if (realtimeSyncTimer) clearInterval(realtimeSyncTimer);
+  realtimeSyncTimer = setInterval(async () => {
+    if (!GAS_WEB_APP_URL || !document.body.classList.contains("is-admin-mode")) return;
+    try {
+      const res = await fetch(GAS_WEB_APP_URL + "?t=" + Date.now());
+      const result = await res.json();
+      if (result.status === "success" && result.settings) {
+        const locks = result.settings.activeLocks
+          ? (typeof result.settings.activeLocks === "string" ? JSON.parse(result.settings.activeLocks) : result.settings.activeLocks)
+          : {};
+        renderPeerLocks(locks);
+
+        // ล็อกรูปภาพที่เพื่อนกำลังปรับขนาดอยู่เช่นกัน
+        document.querySelectorAll("img").forEach(img => {
+          const imgKey = "img_" + getUniqueImageKey(img);
+          const lockInfo = locks[imgKey];
+          if (lockInfo && lockInfo.adminId !== MY_ADMIN_SESSION_ID) {
+            img.classList.add("pyrc-locked-by-peer");
+          } else {
+            img.classList.remove("pyrc-locked-by-peer");
+          }
+        });
+
+        // อัปเดตข้อความของจุดที่เราไม่ได้กำลังพิมพ์อยู่ให้ตรงกับเพื่อนทันที
+        if (result.settings.liveTexts) {
+          const texts = typeof result.settings.liveTexts === "string"
+            ? JSON.parse(result.settings.liveTexts)
+            : result.settings.liveTexts;
+          Object.keys(texts).forEach(key => {
+            const el = document.querySelector(`[data-editable="${key}"]`);
+            if (el && document.activeElement !== el && !el.classList.contains("pyrc-locked-by-peer") && el.innerHTML !== texts[key]) {
+              el.innerHTML = texts[key];
+            }
+          });
+        }
+      }
+    } catch (e) {}
+  }, 3500);
+};
