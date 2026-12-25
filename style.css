@@ -3405,3 +3405,54 @@ img[data-custom-scaled="true"] {
   filter: grayscale(0.4);
   opacity: 0.72 !important;
 }
+
+/* =========================================================
+   ปรับขอบซ้าย-ขวา Navbar & Footer ให้สมดุล + ลบแถบสไลด์แนวนอนในลิ้นชัก
+========================================================= */
+
+/* 1. ลบแถบสไลด์แนวนอนเวลาเอาเมาส์ชี้เมนูในลิ้นชัก */
+.nav-drawer,
+.drawer-links-list {
+  overflow-x: hidden !important;
+}
+
+/* 2. จัดแถบเมนูด้านบน: โลโก้ซ้ายเกือบสุด — ปุ่มลิ้นชักขวาเกือบสุด */
+.nav-container {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 12px clamp(20px, 3.5vw, 45px) !important;
+}
+
+/* 3. จัดส่วนท้ายเว็บ (Footer): ข้อมูลงานชิดซ้าย — ปุ่ม LINE ชิดขวา ตรงแนวเดียวกับด้านบน */
+.footer {
+  padding: 32px clamp(20px, 3.5vw, 45px) !important;
+}
+
+.footer .container,
+.footer-grid {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+}
+
+.footer-line-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .footer-grid {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .footer-line-box {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
